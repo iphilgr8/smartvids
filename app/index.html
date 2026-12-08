@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Funke</title>
+<meta name="claude:search" content="Funke ist eine persönliche App, die jeden Tag ein kurzes Erklärvideo zu einem wissenschaftlichen, historischen oder kulturellen Fakt zeigt. Beim ersten Start wählt man in runden, farbigen Blasen erst grobe Themen, dann immer feinere Unterthemen, ähnlich wie bei einem Musik-Streamingdienst. Danach zeigt die Seite den Drop des Tages als Hochkant-Video, ein Archiv und die Interessen zum Bearbeiten.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Figtree:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: neugierig, warm, verspielt, wie ein Freund, der dir jeden Morgen etwas Verrücktes erzählt.
+   IDEA: ein Funke, der aus deinen Interessen springt: Blasen wie Funken, die man antippt und die sich teilen.
+   PICTURE: farbige Themenblasen im Onboarding; danach das Hochkant-Video des Tages als großes Bild.
+   COLOUR and TYPE: weißer Grund, Tinte fast schwarz, Funken-Orange als Akzent, Themenfarben in den Blasen; Unbounded für Titel, Figtree für Text.
+   LAYOUT: eine Spalte fürs Handy, bis 560px breit; Navigation unten wie in einer App. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#12100e);--ink:light-dark(#17130f,#f4efe8);--soft:light-dark(#6d655c,#a99f93);--line:light-dark(#ece6de,#2a2520);--card:light-dark(#f7f3ee,#1c1915);--spark:#ff5a1f;--spark2:#ffb21f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.brand{font-family:Unbounded,Figtree,sans-serif;font-weight:700;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(28px,7vw,40px)}h2{font-size:20px}
+main{max-width:560px;margin:0 auto;padding:16px 18px 110px}
+.top{display:flex;align-items:center;justify-content:space-between;max-width:560px;margin:0 auto;padding:14px 18px 0}
+.brand{font-size:22px;display:flex;align-items:center;gap:8px}
+.brand svg{width:26px;height:26px}
+.muted{color:var(--soft)}
+.small{font-size:14px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--spark);outline-offset:2px}
+.btn{min-height:50px;padding:0 26px;border-radius:999px;border:0;background:var(--ink);color:var(--bg);font-weight:700;font-size:16px}
+.btn[disabled]{opacity:.35;cursor:default}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.bar{position:fixed;left:0;right:0;bottom:0;padding:12px 18px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 35%);display:flex;justify-content:center;gap:10px;z-index:5}
+.bar .btn{flex:1;max-width:520px}
+.dots{display:flex;gap:6px;margin:6px 0 18px}.dots i{height:5px;flex:1;border-radius:3px;background:var(--line)}.dots i.on{background:var(--spark)}
+/* Bubbles */
+.bubbles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 12px;margin:22px 0}
+.bub{aspect-ratio:1;border-radius:50%;border:0;background:var(--c);color:#fff;font-weight:700;font-size:15px;line-height:1.15;padding:10px;display:grid;place-items:center;text-align:center;position:relative;transition:transform .25s cubic-bezier(.3,1.6,.5,1),box-shadow .2s;box-shadow:inset 0 -10px 22px rgba(0,0,0,.18),inset 0 8px 16px rgba(255,255,255,.14);hyphens:auto;overflow-wrap:anywhere}
+.bub.sm{font-size:13.5px}
+.bub[aria-pressed=true]{transform:scale(1.07);box-shadow:0 0 0 4px var(--bg),0 0 0 7px var(--spark),inset 0 -10px 22px rgba(0,0,0,.18)}
+.bub[aria-pressed=true]::after{content:"";position:absolute;top:2%;right:2%;width:28px;height:28px;border-radius:50%;background:var(--spark) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/18px no-repeat}
+.group{margin-top:26px}.group h2{font-size:15px;font-family:Figtree;font-weight:700;color:var(--soft);display:flex;align-items:center;gap:8px}
+.group h2 i{width:12px;height:12px;border-radius:50%;background:var(--c)}
+.pills{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.pill{min-height:44px;padding:0 18px;border-radius:999px;border:2px solid var(--c);background:transparent;font-weight:500;transition:background .15s}
+.pill[aria-pressed=true]{background:var(--c);color:#fff}
+/* Today */
+.date{font-weight:700;color:var(--spark);margin:10px 0 4px}
+.frame{position:relative;aspect-ratio:9/16;max-height:72vh;margin:18px auto 0;border-radius:22px;overflow:hidden;background:#0d0b09;box-shadow:0 18px 40px -18px rgba(0,0,0,.45)}
+.frame video{width:100%;height:100%;object-fit:cover;display:block;background:#000}
+.wait{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:16px;color:#f4efe8;text-align:center;padding:30px;background:radial-gradient(circle at 50% 42%,#3a1e10,#0d0b09 70%)}
+.wait svg{width:120px;height:120px}
+.wait b{font-family:Unbounded;font-size:20px;line-height:1.2}
+@media (prefers-reduced-motion:no-preference){.flick{animation:flick 1.6s ease-in-out infinite;transform-origin:50% 60%}@keyframes flick{50%{transform:scale(1.12) rotate(6deg);opacity:.75}}}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 10px}
+.chip{font-size:13.5px;font-weight:700;padding:6px 12px;border-radius:999px;background:var(--card)}
+.chip.c{background:var(--c);color:#fff}
+.fact{font-size:17px}
+.react{display:flex;gap:10px;margin:18px 0}
+.react button{flex:1;min-height:48px;border-radius:999px;border:2px solid var(--line);background:transparent;font-weight:700}
+.react button[aria-pressed=true]{border-color:var(--spark);background:var(--spark);color:#fff}
+.src{margin-top:18px;padding-top:14px;border-top:1px solid var(--line);font-size:14px}
+.src a{color:inherit}
+/* Archive */
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:20px}
+.tile{border:0;padding:0;background:none;text-align:left}
+.thumb{aspect-ratio:9/16;border-radius:16px;overflow:hidden;background:var(--c);position:relative}
+.thumb video{width:100%;height:100%;object-fit:cover;pointer-events:none}
+.thumb span{position:absolute;left:10px;bottom:10px;right:10px;color:#fff;font-weight:700;font-size:14px;line-height:1.2;text-shadow:0 1px 8px rgba(0,0,0,.6)}
+.tile small{display:block;color:var(--soft);margin-top:6px;font-size:13px}
+.empty{padding:28px;border-radius:20px;background:var(--card);margin-top:22px}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:4px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line);z-index:4}
+nav.tabs a{flex:1;max-width:170px;text-align:center;padding:10px 0;border-radius:12px;color:var(--soft);text-decoration:none;font-weight:700;font-size:14px}
+nav.tabs a.on{color:var(--ink);background:var(--card)}
+.note{font-size:13.5px;color:var(--soft);margin-top:8px}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2l3.2 9.6L29 13l-8 5.6L23.4 29 16 22.6 8.6 29 11 18.6 3 13l9.8-1.4z" fill="#ff5a1f"/><circle cx="16" cy="16" r="4" fill="#ffb21f"/></svg>Funke</div>
+  <span class="muted small" id="status"></span>
+</header>
+<main id="view"><p class="muted">Lädt …</p></main>
+<div class="bar hide" id="bar"><button class="btn ghost hide" id="back">Zurück</button><button class="btn" id="next">Weiter</button></div>
+<nav class="tabs hide" id="tabs"><a href="#heute" data-t="heute">Heute</a><a href="#archiv" data-t="archiv">Archiv</a><a href="#interessen" data-t="interessen">Interessen</a></nav>
+<script>
+{
+const $ = (s) => document.querySelector(s);
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const view = $("#view"), bar = $("#bar"), nextBtn = $("#next"), backBtn = $("#back"), tabs = $("#tabs"), statusEl = $("#status");
+const today = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+const fmtDate = (s) => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d).toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" }); };
+const SPARK = '<svg viewBox="0 0 32 32" aria-hidden="true"><path class="flick" d="M16 2l3.2 9.6L29 13l-8 5.6L23.4 29 16 22.6 8.6 29 11 18.6 3 13l9.8-1.4z" fill="#ff5a1f"/><circle cx="16" cy="16" r="4" fill="#ffb21f"/></svg>';
+
+let lastHtml = null;
+const setView = (html) => { if (html === lastHtml) return false; lastHtml = html; view.innerHTML = html; return true; };
+let tax = [], db = null, profile = null, drops = [], onboard = null;
+const LS = "funke.profile";
+const lsGet = () => { try { return JSON.parse(localStorage.getItem(LS)); } catch { return null; } };
+const lsSet = (p) => { try { localStorage.setItem(LS, JSON.stringify(p)); } catch {} };
+
+const topOf = (id) => tax.find((t) => t.id === id);
+const subOf = (id) => { for (const t of tax) for (const s of t.subs) if (s.id === id) return { top: t, sub: s }; return null; };
+const leafOf = (id) => { for (const t of tax) for (const s of t.subs) for (const l of s.leaves) if (l.id === id) return { top: t, sub: s, leaf: l }; return null; };
+
+/* ---------- Onboarding: Überthemen → Unterthemen → Nischen ---------- */
+function startOnboarding(from) {
+  onboard = { step: 0, tops: new Set(from?.tops || []), subs: new Set(from?.subs || []), leaves: new Set(from?.leaves || []) };
+  tabs.classList.add("hide");
+  renderOnboarding();
+}
+function renderOnboarding() {
+  const o = onboard, dots = [0, 1, 2].map((i) => `<i class="${i <= o.step ? "on" : ""}"></i>`).join("");
+  bar.classList.remove("hide");
+  backBtn.classList.toggle("hide", o.step === 0 && !profile);
+  if (o.step === 0) {
+    view.innerHTML = `<div class="dots">${dots}</div><h1>Was fasziniert dich?</h1><p class="muted">Wähle mindestens zwei Überthemen. Danach wird es genauer.</p>
+      <div class="bubbles">${tax.map((t) => `<button class="bub" style="--c:${t.color}" data-k="tops" data-id="${t.id}" aria-pressed="${o.tops.has(t.id)}">${esc(t.name)}</button>`).join("")}</div>`;
+    nextBtn.disabled = o.tops.size < 2; nextBtn.textContent = "Weiter";
+  } else if (o.step === 1) {
+    const chosen = tax.filter((t) => o.tops.has(t.id));
+    view.innerHTML = `<div class="dots">${dots}</div><h1>Genauer gesagt …</h1><p class="muted">Tippe alles an, was dich reizt. Mindestens drei.</p>
+      ${chosen.map((t) => `<section class="group" style="--c:${t.color}"><h2><i></i>${esc(t.name)}</h2><div class="bubbles">${t.subs.map((s) => `<button class="bub sm" style="--c:${t.color}" data-k="subs" data-id="${s.id}" aria-pressed="${o.subs.has(s.id)}">${esc(s.name)}</button>`).join("")}</div></section>`).join("")}`;
+    nextBtn.disabled = [...o.subs].filter((id) => o.tops.has(subOf(id)?.top.id)).length < 3; nextBtn.textContent = "Weiter";
+  } else {
+    const subs = [...o.subs].map(subOf).filter((x) => x && o.tops.has(x.top.id));
+    view.innerHTML = `<div class="dots">${dots}</div><h1>Und ganz konkret?</h1><p class="muted">Lieblingsnischen kommen öfter dran. Wenn du nichts wählst, mischt Funke alles aus deinen Unterthemen.</p>
+      ${subs.map(({ top, sub }) => `<section class="group" style="--c:${top.color}"><h2><i></i>${esc(sub.name)}</h2><div class="pills">${sub.leaves.map((l) => `<button class="pill" style="--c:${top.color}" data-k="leaves" data-id="${l.id}" aria-pressed="${o.leaves.has(l.id)}">${esc(l.name)}</button>`).join("")}</div></section>`).join("")}`;
+    nextBtn.disabled = false; nextBtn.textContent = "Fertig";
+  }
+  lastHtml = null;
+  window.scrollTo(0, 0);
+}
+view.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-k]");
+  if (!b || !onboard) return;
+  const set = onboard[b.dataset.k], id = b.dataset.id;
+  set.has(id) ? set.delete(id) : set.add(id);
+  b.setAttribute("aria-pressed", set.has(id));
+  const o = onboard;
+  if (o.step === 0) nextBtn.disabled = o.tops.size < 2;
+  if (o.step === 1) nextBtn.disabled = [...o.subs].filter((x) => o.tops.has(subOf(x)?.top.id)).length < 3;
+});
+backBtn.addEventListener("click", () => {
+  if (!onboard) return;
+  if (onboard.step > 0) { onboard.step--; renderOnboarding(); }
+  else { onboard = null; bar.classList.add("hide"); route(); }
+});
+nextBtn.addEventListener("click", async () => {
+  if (!onboard) return;
+  if (onboard.step < 2) { onboard.step++; renderOnboarding(); return; }
+  const o = onboard;
+  const tops = [...o.tops];
+  const subs = [...o.subs].filter((id) => o.tops.has(subOf(id)?.top.id));
+  const leaves = [...o.leaves].filter((id) => subs.includes(leafOf(id)?.sub.id));
+  const p = { tops, subs, leaves, updatedAt: new Date().toISOString() };
+  nextBtn.disabled = true; nextBtn.textContent = "Speichert …";
+  lsSet(p);
+  let saved = !db;
+  if (db) { try { await db.doc("profile/main").set(p); saved = true; } catch (err) { console.warn(err); } }
+  profile = p; onboard = null; bar.classList.add("hide");
+  location.hash = "#heute";
+  route(saved ? "" : "Gespeichert nur auf diesem Gerät. Der tägliche Drop sieht deine Auswahl erst, wenn die Verbindung klappt.");
+});
+
+/* ---------- Heute / Drop ---------- */
+function dropHTML(d, isToday) {
+  const where = leafOf(d.leaf) || subOf(d.sub) || {};
+  const color = where.top?.color || "#ff5a1f";
+  const ready = d.status === "ready" && d.video;
+  const src = ready ? "/_blob/" + encodeURIComponent(d.video) : "";
+  const sources = Array.isArray(d.sources) ? d.sources.filter((s) => /^https:\/\//.test(s?.url || "")) : [];
+  return `<p class="date">${isToday ? "Heute, " : ""}${esc(fmtDate(d.date))}</p>
+    <h1>${esc(d.title || where.leaf?.name || "Dein Drop")}</h1>
+    <div class="frame">${ready
+      ? `<video src="${src}" controls playsinline preload="metadata"${d.poster ? ` poster="/_blob/${encodeURIComponent(d.poster)}"` : ""}></video>`
+      : `<div class="wait">${SPARK}<b>${d.status === "failed" ? "Heute hat es leider nicht geklappt" : "Wird gerade produziert"}</b><span class="small">${d.status === "failed" ? "Morgen gibt es einen neuen Drop." : "Ein ganzer Film braucht ungefähr eine Stunde. Schau gleich nochmal rein."}</span></div>`}</div>
+    <div class="chips" style="--c:${color}">${where.top ? `<span class="chip c">${esc(where.top.name)}</span>` : ""}${where.sub ? `<span class="chip">${esc(where.sub.name)}</span>` : ""}${where.leaf ? `<span class="chip">${esc(where.leaf.name)}</span>` : ""}${d.styleName ? `<span class="chip">Stil: ${esc(d.styleName)}</span>` : ""}</div>
+    ${d.fact ? `<p class="fact">${esc(d.fact)}</p>` : ""}
+    ${ready ? `<div class="react" data-date="${esc(d.date)}"><button data-r="like" aria-pressed="${d.reaction === "like"}">Mehr davon</button><button data-r="dislike" aria-pressed="${d.reaction === "dislike"}">Weniger davon</button></div>` : ""}
+    ${sources.length ? `<div class="src"><b>Quellen</b><br>${sources.map((s) => `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title || s.url)}</a>`).join("<br>")}</div>` : ""}`;
+}
+function renderToday(note) {
+  const t = today();
+  const d = drops.find((x) => x.date === t);
+  const last = drops.find((x) => x.date < t && x.status === "ready");
+  if (d) setView(dropHTML(d, true) + (note ? `<p class="empty small">${esc(note)}</p>` : ""));
+  else {
+    const n = profile ? [...profile.tops].map((id) => topOf(id)?.name).filter(Boolean) : [];
+    setView(`<p class="date">Heute, ${esc(fmtDate(t))}</p><h1>${drops.length ? "Der heutige Funke springt gleich über" : "Dein erster Funke ist unterwegs"}</h1>
+      <div class="frame"><div class="wait">${SPARK}<b>Jeden Morgen gegen 7 Uhr</b><span class="small">Funke zieht dann ein Thema aus ${esc(n.join(", ") || "deinen Interessen")} und produziert einen Film im passenden Stil.</span></div></div>
+      ${last ? `<p class="note">Verpasst? <a href="#drop-${esc(last.date)}">Der letzte Drop: ${esc(last.title || "")}</a></p>` : ""}${note ? `<p class="empty small">${esc(note)}</p>` : ""}`);
+  }
+}
+view.addEventListener("click", async (e) => {
+  const b = e.target.closest(".react button");
+  if (!b) return;
+  const date = b.parentElement.dataset.date, d = drops.find((x) => x.date === date);
+  if (!d) return;
+  const r = d.reaction === b.dataset.r ? null : b.dataset.r;
+  for (const x of b.parentElement.children) x.setAttribute("aria-pressed", x.dataset.r === r);
+  if (db) { try { await db.doc("drops/" + date).update({ reaction: r }); } catch (err) { console.warn(err); } }
+});
+
+/* ---------- Archiv ---------- */
+function renderArchive() {
+  const list = drops.filter((d) => d.status === "ready");
+  setView(`<h1>Archiv</h1><p class="muted">${list.length ? list.length + (list.length === 1 ? " Drop" : " Drops") + " bisher." : ""}</p>
+    ${list.length ? `<div class="grid">${list.map((d) => { const w = leafOf(d.leaf) || subOf(d.sub) || {}; return `<button class="tile" data-go="${esc(d.date)}"><div class="thumb" style="--c:${w.top?.color || "#ff5a1f"}">${d.poster ? `<img src="/_blob/${encodeURIComponent(d.poster)}" alt="" style="width:100%;height:100%;object-fit:cover">` : `<video src="/_blob/${encodeURIComponent(d.video)}#t=8" preload="metadata" muted playsinline></video>`}<span>${esc(d.title)}</span></div><small>${esc(fmtDate(d.date))}</small></button>`; }).join("")}</div>`
+      : `<div class="empty">Noch keine Drops. Der erste kommt morgen früh.</div>`}`);
+}
+view.addEventListener("click", (e) => { const t = e.target.closest("[data-go]"); if (t) location.hash = "#drop-" + t.dataset.go; });
+
+/* ---------- Interessen ---------- */
+function renderInterests() {
+  const tops = (profile?.tops || []).map(topOf).filter(Boolean);
+  if (!setView(`<h1>Deine Interessen</h1><p class="muted">Daraus zieht Funke jeden Tag ein Thema. Mit „Mehr davon“ und „Weniger davon“ unter einem Video lernt es dazu.</p>
+    ${tops.map((t) => `<section class="group" style="--c:${t.color}"><h2><i></i>${esc(t.name)}</h2><div class="pills">${t.subs.filter((s) => profile.subs.includes(s.id)).map((s) => `<span class="pill" style="--c:${t.color};display:inline-flex;align-items:center" >${esc(s.name)}${s.leaves.some((l) => profile.leaves.includes(l.id)) ? ": " + esc(s.leaves.filter((l) => profile.leaves.includes(l.id)).map((l) => l.name).join(", ")) : ""}</span>`).join("")}</div></section>`).join("")}
+    <p style="margin-top:28px"><button class="btn" id="edit">Interessen ändern</button></p>`)) return;
+  $("#edit").addEventListener("click", () => startOnboarding(profile));
+}
+
+/* ---------- Routing ---------- */
+function route(note) {
+  if (onboard) return;
+  if (!profile) { startOnboarding(); return; }
+  tabs.classList.remove("hide");
+  const h = location.hash.slice(1) || "heute";
+  const tab = h.startsWith("drop-") ? "archiv" : h;
+  for (const a of tabs.querySelectorAll("a")) a.classList.toggle("on", a.dataset.t === tab);
+  if (h.startsWith("drop-")) { const d = drops.find((x) => x.date === h.slice(5)); d ? setView(dropHTML(d, d.date === today())) : renderArchive(); }
+  else if (h === "archiv") renderArchive();
+  else if (h === "interessen") renderInterests();
+  else renderToday(note);
+}
+addEventListener("hashchange", () => { route(); window.scrollTo(0, 0); });
+
+async function init() {
+  try { tax = await (await fetch("taxonomy.json")).json(); }
+  catch { view.innerHTML = `<p class="empty">Die Themenliste konnte nicht geladen werden. Lade die Seite neu.</p>`; return; }
+  profile = lsGet();
+  route();
+  db = typeof claude !== "undefined" ? await claude.use("db").catch(() => null) : null;
+  if (!db) { statusEl.textContent = "offline"; return; }
+  const timer = setTimeout(() => { statusEl.textContent = "verbindet …"; }, 10000);
+  db.doc("profile/main").onSnapshot((s) => {
+    clearTimeout(timer); statusEl.textContent = "";
+    if (s.exists) {
+      const p = s.data();
+      profile = { tops: [...(p.tops || [])], subs: [...(p.subs || [])], leaves: [...(p.leaves || [])], updatedAt: p.updatedAt };
+      lsSet(profile);
+    } else if (profile && !s.metadata.fromCache) {
+      db.doc("profile/main").set(profile).catch(() => {});
+    }
+    route();
+  }, () => { statusEl.textContent = "offline"; });
+  db.collection("drops").orderBy("date", "desc").limit(400).onSnapshot((q) => {
+    drops = q.docs.map((d) => ({ ...d.data(), date: d.data().date || d.id }));
+    route();
+  }, () => {});
+}
+init();
+}
+</script>
+</body>
+</html>
