@@ -1,0 +1,78 @@
+[
+ {"id":"wissenschaft","name":"Wissenschaft","color":"#3d5afe","subs":[
+  {"id":"physik","name":"Physik","styles":["whiteboard","oscilloscope-math","flat-space-explainer","chalkboard"],"leaves":[
+   {"id":"quanten","name":"Quantenmechanik"},{"id":"relativitaet","name":"Relativität"},{"id":"thermodynamik","name":"Wärme & Energie"},{"id":"licht","name":"Licht & Optik"},{"id":"teilchen","name":"Teilchenphysik"}]},
+  {"id":"chemie","name":"Chemie","styles":["colored-pencil","microscope","whiteboard","sketchnote"],"leaves":[
+   {"id":"elemente","name":"Elemente & Periodensystem"},{"id":"reaktionen","name":"Verrückte Reaktionen"},{"id":"alltagschemie","name":"Chemie im Alltag"},{"id":"materialien","name":"Neue Materialien"}]},
+  {"id":"biologie","name":"Biologie","styles":["colored-pencil","microscope","engraving","watercolor"],"leaves":[
+   {"id":"zellen","name":"Zellen & DNA"},{"id":"evolution","name":"Evolution"},{"id":"mikroben","name":"Mikroben"},{"id":"genetik","name":"Genetik & CRISPR"}]},
+  {"id":"mathe","name":"Mathematik","styles":["chalkboard","oscilloscope-math","bauhaus-shapes","one-line"],"leaves":[
+   {"id":"unendlich","name":"Unendlichkeit"},{"id":"primzahlen","name":"Primzahlen"},{"id":"geometrie","name":"Geometrie & Muster"},{"id":"paradoxa","name":"Paradoxa"},{"id":"wahrscheinlichkeit","name":"Zufall & Wahrscheinlichkeit"}]},
+  {"id":"mensch","name":"Mensch & Körper","styles":["colored-pencil","sketchnote","thermal-camera","stick-explainer"],"leaves":[
+   {"id":"gehirn","name":"Gehirn & Psychologie"},{"id":"sinne","name":"Sinne"},{"id":"immunsystem","name":"Immunsystem"},{"id":"schlaf","name":"Schlaf & Träume"},{"id":"medizingeschichte","name":"Medizingeschichte"}]}
+ ]},
+ {"id":"weltall","name":"Weltall","color":"#141a3c","subs":[
+  {"id":"planeten","name":"Planeten & Monde","styles":["flat-space-explainer","risograph","silkscreen-poster"],"leaves":[
+   {"id":"mars","name":"Mars"},{"id":"gasriesen","name":"Gasriesen"},{"id":"exoplaneten","name":"Exoplaneten"},{"id":"mond","name":"Unser Mond"}]},
+  {"id":"sterne","name":"Sterne & Galaxien","styles":["firefly-pointillism","flat-space-explainer","neon-tubes"],"leaves":[
+   {"id":"schwarzeloecher","name":"Schwarze Löcher"},{"id":"supernovae","name":"Supernovae"},{"id":"milchstrasse","name":"Milchstraße"},{"id":"urknall","name":"Urknall & Kosmologie"}]},
+  {"id":"raumfahrt","name":"Raumfahrt","styles":["blueprint","newsreel","hologram-hud","satellite-briefing"],"leaves":[
+   {"id":"apollo","name":"Apollo & Mondlandung"},{"id":"raumstationen","name":"Raumstationen"},{"id":"raketen","name":"Raketentechnik"},{"id":"sonden","name":"Raumsonden"}]}
+ ]},
+ {"id":"geschichte","name":"Geschichte","color":"#b0472b","subs":[
+  {"id":"antike","name":"Antike","styles":["engraving","stained-glass","shadow-puppet","vintage-collage"],"leaves":[
+   {"id":"rom","name":"Römisches Reich"},{"id":"aegypten","name":"Altes Ägypten"},{"id":"griechenland","name":"Antikes Griechenland"},{"id":"mesopotamien","name":"Mesopotamien"}]},
+  {"id":"mittelalter","name":"Mittelalter","styles":["gilded-illumination","woodcut","stained-glass"],"leaves":[
+   {"id":"ritter","name":"Ritter & Burgen"},{"id":"wikinger","name":"Wikinger"},{"id":"pest","name":"Die Pest"},{"id":"kloester","name":"Klöster & Wissen"}]},
+  {"id":"neuzeit","name":"Entdeckungen & Neuzeit","styles":["map-explainer","engraving","vintage-collage"],"leaves":[
+   {"id":"seefahrt","name":"Seefahrer & Entdecker"},{"id":"renaissance","name":"Renaissance"},{"id":"revolutionen","name":"Revolutionen"},{"id":"industrialisierung","name":"Industrialisierung"}]},
+  {"id":"20jh","name":"20. Jahrhundert","styles":["newsreel","silent-film","halftone-dossier","spy-titles"],"leaves":[
+   {"id":"weltkriege","name":"Weltkriege"},{"id":"kalterkrieg","name":"Kalter Krieg"},{"id":"mauerfall","name":"Teilung & Mauerfall"},{"id":"spionage","name":"Spionage"}]},
+  {"id":"kurios","name":"Kuriose Geschichte","styles":["halftone-dossier","silent-film","rubber-hose","vintage-collage"],"leaves":[
+   {"id":"irrtuemer","name":"Berühmte Irrtümer"},{"id":"hochstapler","name":"Hochstapler"},{"id":"zufallsentdeckungen","name":"Zufallsentdeckungen"},{"id":"rekorde","name":"Seltsame Rekorde"}]}
+ ]},
+ {"id":"technik","name":"Technik","color":"#00897b","subs":[
+  {"id":"erfindungen","name":"Erfindungen","styles":["blueprint","precise-mechanism","instruction-manual","teardown"],"leaves":[
+   {"id":"alltagsdinge","name":"Wie Alltagsdinge funktionieren"},{"id":"uhren","name":"Uhren & Mechanik"},{"id":"buchdruck","name":"Buchdruck & Medien"},{"id":"energie","name":"Strom & Energie"}]},
+  {"id":"computer","name":"Computer & Internet","styles":["circuit-board","ascii-crt","pixel-rpg","living-screencast"],"leaves":[
+   {"id":"ki","name":"Künstliche Intelligenz"},{"id":"internet","name":"Wie das Internet funktioniert"},{"id":"kryptografie","name":"Kryptografie"},{"id":"computergeschichte","name":"Computergeschichte"}]},
+  {"id":"verkehr","name":"Verkehr","styles":["transit-map","iso-infographic","assembly-line-diagram"],"leaves":[
+   {"id":"bahn","name":"Eisenbahn"},{"id":"luftfahrt","name":"Luftfahrt"},{"id":"schiffe","name":"Schiffe"},{"id":"autos","name":"Autos & Motoren"}]},
+  {"id":"bauwerke","name":"Bauwerke","styles":["white-model","lidar-survey","blueprint","tilt-shift"],"leaves":[
+   {"id":"bruecken","name":"Brücken"},{"id":"wolkenkratzer","name":"Wolkenkratzer"},{"id":"pyramiden","name":"Uralte Bauwerke"},{"id":"tunnel","name":"Tunnel"}]}
+ ]},
+ {"id":"natur","name":"Natur & Tiere","color":"#2e7d32","subs":[
+  {"id":"tiere","name":"Tierwelt","styles":["colored-pencil","watercolor","isometric-picture-book","engraving"],"leaves":[
+   {"id":"meerestiere","name":"Tiefsee & Meer"},{"id":"insekten","name":"Insekten"},{"id":"voegel","name":"Vögel"},{"id":"raubtiere","name":"Raubtiere"},{"id":"tierintelligenz","name":"Tierintelligenz"}]},
+  {"id":"pflanzen","name":"Pflanzen & Pilze","styles":["watercolor","colored-pencil","microscope"],"leaves":[
+   {"id":"baeume","name":"Bäume & Wälder"},{"id":"pilze","name":"Pilze"},{"id":"fleischfresser","name":"Fleischfressende Pflanzen"}]},
+  {"id":"erde","name":"Planet Erde","styles":["satellite-briefing","map-explainer","lowpoly-island","impasto"],"leaves":[
+   {"id":"vulkane","name":"Vulkane & Erdbeben"},{"id":"wetter","name":"Wetter & Klima"},{"id":"ozeane","name":"Ozeane"},{"id":"eiszeit","name":"Eiszeiten"}]},
+  {"id":"dinos","name":"Dinosaurier & Urzeit","styles":["engraving","paper-popup","lowpoly-island"],"leaves":[
+   {"id":"dinosaurier","name":"Dinosaurier"},{"id":"aussterben","name":"Massenaussterben"},{"id":"fossilien","name":"Fossilien"}]}
+ ]},
+ {"id":"kultur","name":"Kunst & Kultur","color":"#c2185b","subs":[
+  {"id":"kunst","name":"Kunstgeschichte","styles":["impasto","ukiyoe","art-deco","pop-art"],"leaves":[
+   {"id":"malerei","name":"Berühmte Gemälde"},{"id":"kunstfaelschungen","name":"Kunstfälschungen"},{"id":"architekturstile","name":"Architekturstile"},{"id":"design","name":"Design & Bauhaus"}]},
+  {"id":"musik","name":"Musik","styles":["neon-tubes","silhouette-rhythm","risograph","oscilloscope-math"],"leaves":[
+   {"id":"klassik","name":"Klassik"},{"id":"instrumente","name":"Instrumente"},{"id":"musiktheorie","name":"Warum Musik wirkt"},{"id":"popgeschichte","name":"Popgeschichte"}]},
+  {"id":"sprache","name":"Sprache & Schrift","styles":["chalkboard","woodcut","sketchnote"],"leaves":[
+   {"id":"woerter","name":"Wortherkunft"},{"id":"schriften","name":"Schriften"},{"id":"sprachen","name":"Sprachen der Welt"}]},
+  {"id":"film","name":"Film & Games","styles":["cel-anime-80s","pixel-rpg","silent-film","scifi-toon"],"leaves":[
+   {"id":"kinogeschichte","name":"Kinogeschichte"},{"id":"spezialeffekte","name":"Spezialeffekte"},{"id":"games","name":"Videospielgeschichte"}]},
+  {"id":"mythen","name":"Mythen & Religionen","styles":["shadow-puppet","stained-glass","papercut-red","ink-wash"],"leaves":[
+   {"id":"nordisch","name":"Nordische Mythologie"},{"id":"griechisch","name":"Griechische Mythen"},{"id":"legenden","name":"Legenden & Sagen"}]}
+ ]},
+ {"id":"gesellschaft","name":"Gesellschaft","color":"#ef6c00","subs":[
+  {"id":"wirtschaft","name":"Wirtschaft & Geld","styles":["dataviz","iso-infographic","swiss-motion","spreadsheet"],"leaves":[
+   {"id":"geldgeschichte","name":"Geschichte des Geldes"},{"id":"blasen","name":"Börsencrashs & Blasen"},{"id":"marken","name":"Wie Marken entstanden"}]},
+  {"id":"geografie","name":"Länder & Orte","styles":["map-explainer","silkscreen-poster","tilt-shift","transit-map"],"leaves":[
+   {"id":"grenzen","name":"Seltsame Grenzen"},{"id":"staedte","name":"Städte"},{"id":"inseln","name":"Abgelegene Inseln"}]},
+  {"id":"essen","name":"Essen & Trinken","styles":["ipad-sketch","isometric-picture-book","sketchnote","pop-art"],"leaves":[
+   {"id":"lebensmittel","name":"Herkunft von Lebensmitteln"},{"id":"kochchemie","name":"Küchenchemie"},{"id":"gewuerze","name":"Gewürze & Handel"}]},
+  {"id":"sport","name":"Sport","styles":["telestrator","pictogram-motion","stick-explainer"],"leaves":[
+   {"id":"olympia","name":"Olympia"},{"id":"fussball","name":"Fußball"},{"id":"sportphysik","name":"Physik im Sport"}]},
+  {"id":"philosophie","name":"Philosophie","styles":["one-line","chalkboard","marker-paper","ink-wash"],"leaves":[
+   {"id":"gedankenexperimente","name":"Gedankenexperimente"},{"id":"denker","name":"Große Denker"},{"id":"ethik","name":"Ethik & Moral"}]}
+ ]}
+]

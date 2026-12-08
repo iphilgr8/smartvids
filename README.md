@@ -1,24 +1,29 @@
-# SmartVids
+# Funke
 
-**Jeden Tag ein neues Erklärvideo – zu genau den Themen, die dich interessieren.**
+**Jeden Tag ein Funke Wissen: ein kurzes Erklärvideo zu genau den Themen, die dich interessieren.**
 
-SmartVids ist eine App, die dir täglich ein kurzes Erklärvideo zu einem wissenschaftlichen, historischen oder sonstigen spannenden Fakt „droppt“.
+(Projektname im Repo: SmartVids)
 
-## Idee
+## So funktioniert es
 
-1. **Onboarding im Spotify-Stil:** Beim ersten Start wählst du zuerst grobe Überthemen (z. B. Wissenschaft, Geschichte, Technik, Natur, Kunst) und verfeinerst sie dann Schritt für Schritt (z. B. Wissenschaft → Physik → Quantenmechanik).
-2. **Interessenprofil:** Aus deinen Auswahlen entsteht ein Profil, aus dem die App Themen zieht.
-3. **Daily Drop:** Jeden Tag wird zufällig ein Thema aus deinem Profil gewählt und ein Erklärvideo dazu erzeugt.
-4. **Video-Stil:** Die Videos werden in einem zum Thema passenden Stil erstellt, angelehnt an die Vorlagen aus dem lemomo-ai-Repo.
+1. **Onboarding wie bei Spotify** (`app/`): Erst Überthemen als farbige Blasen (Wissenschaft, Weltall, Geschichte …), dann Unterthemen (Physik, Antike …), dann optional Nischen (Schwarze Löcher, Römisches Reich …). Die Auswahl landet in der Datenbank der App.
+2. **Täglicher Drop** (`generator/`): Jeden Morgen startet eine geplante Claude-Code-Sitzung, liest dein Profil, zieht mit `pick.mjs` ein Thema (gewichtet, ohne Wiederholungen, lernt aus „Mehr davon / Weniger davon“) und einen passenden Stil aus [Lemo-Opuscar](https://github.com/lemomo-ai/lemo-opuscar), recherchiert einen konkreten Fakt und produziert damit einen 40–60-Sekunden-Film im Hochformat. Der Film wird in die App hochgeladen.
+3. **App** (Claude-Artifact, läuft im Handy-Browser und in der Claude-App): Video des Tages, Archiv, Interessen ändern.
 
-## Status
+## Dateien
 
-🚧 Frühe Phase – Grundgerüst und Konzept.
+| Pfad | Inhalt |
+|---|---|
+| `app/index.html` | Die App (eine Seite, ohne Build) |
+| `app/taxonomy.json` | Themenbaum: 7 Überthemen, 32 Unterthemen, 118 Nischen, je Unterthema passende Stile |
+| `generator/pick.mjs` | Wählt Thema und Stil für einen Tag |
+| `generator/styles.json` | Stilkatalog aus Lemo-Opuscar (MIT) |
+| `generator/setup.sh` | Werkzeuge für den Tageslauf (ffmpeg 7+, Bibliothek, Stimme) |
+| `generator/DAILY.md` | Anleitung, der die tägliche Sitzung folgt |
 
-## Geplante Bausteine
+## Datenmodell (Datenbank der App)
 
-- Onboarding-Flow mit hierarchischer Themenauswahl
-- Speicherung des Interessenprofils
-- Täglicher Themen-Picker (zufällig, ohne Wiederholungen)
-- Video-Generierung (Skript → Visuals → Video) im passenden Stil
-- Benachrichtigung, wenn das Video des Tages bereit ist
+- `profile/main`: `{ tops, subs, leaves, updatedAt }`
+- `drops/<YYYY-MM-DD>`: `{ status: producing|ready|failed, title, fact, top, sub, leaf, style, styleName, video, poster, sources, reaction }`
+
+Stile und Technik: [Lemo-Opuscar](https://github.com/lemomo-ai/lemo-opuscar) von Lemomo, MIT-Lizenz.
