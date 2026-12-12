@@ -2,27 +2,130 @@
   "channel": "Daily Spark",
   "tagline": "One aha a day, in 60 seconds.",
   "language": "en",
-  "hashtags": ["#Shorts", "#DidYouKnow", "#Science", "#DailySpark"],
-  "publishHourVienna": 18,
+  "hashtags": [
+    "#Shorts",
+    "#DidYouKnow",
+    "#Science",
+    "#DailySpark"
+  ],
   "houseStyles": {
     "flat-space-explainer": "House style A: flat vector animation on night blue #0d1326, accents in the brand gradient",
     "whiteboard": "House style B: whiteboard handwriting, black lines, highlights in the brand colours"
   },
   "days": {
-    "1": { "id": "space", "name": "Space Monday", "color": "#7b6cff", "style": "flat-space-explainer",
-           "pool": ["Black holes", "Planets and moons", "Exoplanets", "Stars and supernovae", "Spaceflight and probes", "Scale of the universe", "Time and light in space", "Artemis and the Moon"] },
-    "2": { "id": "body", "name": "Body Tuesday", "color": "#ff3d8b", "style": "flat-space-explainer",
-           "pool": ["The brain", "Senses and perception", "Sleep", "Immune system", "Caffeine, sugar and co.", "Muscles and bones", "Heart and blood", "Digestion"] },
-    "3": { "id": "history", "name": "History Gossip Wednesday", "color": "#ffb02e", "style": "whiteboard",
-           "pool": ["Bizarre customs", "Forgotten scandals", "Daily life in ancient Rome", "Impostors and con artists", "History's big mistakes", "Accidental discoveries", "Medieval myths", "Strange rulers"] },
-    "4": { "id": "tech", "name": "Tech Thursday", "color": "#20d6c7", "style": "flat-space-explainer",
-           "pool": ["How AI works", "Chips and computers", "The internet under the hood", "Everyday inventions", "Bridges and buildings", "Flight and transport", "Energy and batteries", "Encryption"] },
-    "5": { "id": "psych", "name": "Psych Friday", "color": "#c86bff", "style": "whiteboard",
-           "pool": ["Thinking errors", "Everyday biases", "Procrastination", "Habits", "Memory", "Groups and peer pressure", "Optical illusions", "Happiness and motivation"] },
-    "6": { "id": "chemistry", "name": "Chemistry Saturday", "color": "#ff6a3d", "style": "flat-space-explainer",
-           "pool": ["Colour-change reactions", "Elements with superpowers", "Kitchen chemistry", "Fire and flame colours", "Crystals", "Everyday materials", "Acids and bases", "Glowing chemistry"],
-           "rule": "The phenomenon must visibly happen on screen (colour change, flame, crystal growth), with before/after and a molecule view." },
-    "0": { "id": "nature", "name": "Nature Sunday", "color": "#3ddc84", "style": "flat-space-explainer",
-           "pool": ["Extreme animals", "The deep sea", "Fungal networks", "Plants with tricks", "Volcanoes and weather", "Animal intelligence", "Dinosaurs", "Oceans"] }
-  }
+    "1": {
+      "id": "space",
+      "name": "Space Monday",
+      "color": "#7b6cff",
+      "style": "flat-space-explainer",
+      "pool": [
+        "Black holes",
+        "Planets and moons",
+        "Exoplanets",
+        "Stars and supernovae",
+        "Spaceflight and probes",
+        "Scale of the universe",
+        "Time and light in space",
+        "Artemis and the Moon"
+      ]
+    },
+    "2": {
+      "id": "body",
+      "name": "Body Tuesday",
+      "color": "#ff3d8b",
+      "style": "flat-space-explainer",
+      "pool": [
+        "The brain",
+        "Senses and perception",
+        "Sleep",
+        "Immune system",
+        "Caffeine, sugar and co.",
+        "Muscles and bones",
+        "Heart and blood",
+        "Digestion"
+      ]
+    },
+    "3": {
+      "id": "history",
+      "name": "History Gossip Wednesday",
+      "color": "#ffb02e",
+      "style": "whiteboard",
+      "pool": [
+        "Bizarre customs",
+        "Forgotten scandals",
+        "Daily life in ancient Rome",
+        "Impostors and con artists",
+        "History's big mistakes",
+        "Accidental discoveries",
+        "Medieval myths",
+        "Strange rulers"
+      ]
+    },
+    "4": {
+      "id": "tech",
+      "name": "Tech Thursday",
+      "color": "#20d6c7",
+      "style": "flat-space-explainer",
+      "pool": [
+        "How AI works",
+        "Chips and computers",
+        "The internet under the hood",
+        "Everyday inventions",
+        "Bridges and buildings",
+        "Flight and transport",
+        "Energy and batteries",
+        "Encryption"
+      ]
+    },
+    "5": {
+      "id": "psych",
+      "name": "Psych Friday",
+      "color": "#c86bff",
+      "style": "whiteboard",
+      "pool": [
+        "Thinking errors",
+        "Everyday biases",
+        "Procrastination",
+        "Habits",
+        "Memory",
+        "Groups and peer pressure",
+        "Optical illusions",
+        "Happiness and motivation"
+      ]
+    },
+    "6": {
+      "id": "chemistry",
+      "name": "Chemistry Saturday",
+      "color": "#ff6a3d",
+      "style": "flat-space-explainer",
+      "pool": [
+        "Colour-change reactions",
+        "Elements with superpowers",
+        "Kitchen chemistry",
+        "Fire and flame colours",
+        "Crystals",
+        "Everyday materials",
+        "Acids and bases",
+        "Glowing chemistry"
+      ],
+      "rule": "The phenomenon must visibly happen on screen (colour change, flame, crystal growth), with before/after and a molecule view."
+    },
+    "0": {
+      "id": "nature",
+      "name": "Nature Sunday",
+      "color": "#3ddc84",
+      "style": "flat-space-explainer",
+      "pool": [
+        "Extreme animals",
+        "The deep sea",
+        "Fungal networks",
+        "Plants with tricks",
+        "Volcanoes and weather",
+        "Animal intelligence",
+        "Dinosaurs",
+        "Oceans"
+      ]
+    }
+  },
+  "review": "Every Short is uploaded private; Philipp posts or discards it."
 }

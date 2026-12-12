@@ -37,15 +37,26 @@ Produce it exactly as `generator/DAILY.md` step 3 says (setup, Lemo-Opuscar, voi
    ```sh
    python3 channel/upload.py --file /tmp/funke/DATE/final.mp4 --title "<title> #Shorts" \
      --description "<hook>\n\n<fact>\n\nSources:\n<url 1>\n<url 2>\n\n<rubricName> · One aha a day.\n#Shorts #DidYouKnow #Science #DailySpark #<Rubric>" \
-     --tags "facts,did you know,science,<rubric>,<topic>" --lang en --srt /tmp/funke/DATE/<english .srt from step 3> \
-     $( [ "$YT_AUDITED" = 1 ] && echo --publish-at "$(TZ=Europe/Vienna date -d "$DATE 18:00" -u +%FT%TZ)" )
+     --tags "facts,did you know,science,<rubric>,<topic>" --lang en --srt /tmp/funke/DATE/<english .srt from step 3>
    ```
-   Leave out `--srt` if the file does not exist. Until `YT_AUDITED=1` the video stays private and Philipp publishes it with one tap in the YouTube Studio app.
+   Leave out `--srt` if the file does not exist. **Always upload as private, never public, never with `--publish-at`**: Philipp reviews every Short himself and decides to post or discard it.
 3. `db_get` `shorts/DATE`, then `db_write` op `update` with `ifVersion`: `{ "status": "uploaded" (or "ready" without YouTube), "youtubeId", "youtubeUrl", "video", "poster", "sources", "readyAt" }`.
 
 ## 5. If it failed
 
 `db_write` op `update` on `shorts/DATE`: `{ "status": "failed", "error": "<one line>" }`. A failed YouTube upload after a good film: status `ready`, field `uploadError`. End with a short German summary for Philipp.
+
+## 6. Final message (Philipp gets it as a push notification)
+
+On success, end with exactly this, in German:
+
+```
+Neuer Short bereit zur Freigabe: "<title>" (<rubricName>, <durationSec> s)
+Ansehen und entscheiden: https://studio.youtube.com/video/<youtubeId>/edit
+Posten: Sichtbarkeit auf Öffentlich. Verwerfen: Video löschen.
+```
+
+Without YouTube (no `YT_REFRESH_TOKEN` or upload failed), point to the Funke app instead: https://claude.ai/artifact/Tcd7f2n3RQx8ShucBpVv9x
 
 ## Never
 
