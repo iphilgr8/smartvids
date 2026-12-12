@@ -1,32 +1,34 @@
-"""German narration + subtitle cues for one film, fully offline (Piper neural TTS).
+"""Narration + subtitle cues for one film, fully offline. English (default): Kokoro. German: Piper.
 
   python generator/narrate.py script.json OUT_DIR [--check]
 
 script.json — the narration, one entry per spoken sentence (or short group of sentences):
   {
-    "voice": "thorsten-high",          # optional: thorsten-high (default, male, best quality) | thorsten-emotional | kerstin | eva
+    "lang": "en",                      # optional: en (default, Kokoro) | de (Piper)
+    "voice": "af_heart",               # optional. en: af_heart (default, warm female, best quality), am_michael (male),
+                                       #   bm_george (British male), bf_emma (British female), am_fenrir, af_bella …
+                                       # de: thorsten-high (default) | thorsten-emotional | kerstin | eva
     "speed": 1.0,                      # optional: 1.0 = natural Shorts pace; 0.9 slower, 1.1 faster
     "lead": 0.25,                      # optional: seconds of silence before the first line
     "lines": [
-      {"id": "hook", "text": "Diese Flüssigkeit wechselt von allein die Farbe.", "pause": 0.4},
-      {"id": "name", "text": "Das ist die Belousov-Zhabotinsky-Reaktion.",
-                     "say": "Das ist die Beloussow-Schabotinski-Reaktion.", "at": 6.0}
+      {"id": "hook", "text": "This liquid changes color all by itself.", "pause": 0.4},
+      {"id": "age",  "text": "It is 4.5 billion years old.", "say": "It is four and a half billion years old.", "at": 6.0}
     ]
   }
-  text   what the subtitles show (digits allowed: "In 30 Sekunden")
-  say    optional: what the voice reads, when it differs (numbers spelled out, foreign names written the German way)
+  text   what the subtitles show (digits allowed: "In 30 seconds")
+  say    optional: what the voice reads, when it differs (numbers spelled out, hard names spelled phonetically)
   pause  optional: silence after this line in seconds (default 0.3)
   at     optional: start this line no earlier than this time (s), to hold a visual moment
-  speaker optional (thorsten-emotional only): neutral | amused | surprised | whisper | angry | sleepy | disgusted | drunk
+  speaker optional (de thorsten-emotional only): neutral | amused | surprised | whisper | angry | sleepy | disgusted | drunk
 
 Writes into OUT_DIR:
-  narration.wav     the whole voice track (mono, 22.05 kHz), already placed in time; mix it from t=0
+  narration.wav     the whole voice track (mono, 24 kHz en / 22.05 kHz de), already placed in time; mix it from t=0
   lines.json        per line: id, text, t0, t1 (seconds in the film)
   cues.json         subtitle cues [{t0, t1, text}] cut into Shorts-sized chunks (≤ 3–5 words, ≤ 26 chars)
   words.json        every word with an estimated t0/t1 (for word-by-word highlight in the burned captions)
-  subtitles_de.srt  the same cues as SRT (also uploaded to YouTube as a caption track)
+  subtitles_<lang>.srt  the same cues as SRT (also uploaded to YouTube as a caption track)
   <id>.wav, dur.json  the single lines (same layout as lemo core/tts/tts.py)
---check transcribes every line with Whisper (generator/asr_de.py) and fails if a line is misheard badly.
+--check transcribes every line with Whisper (generator/asr.py) and fails if a line is misheard badly.
 
 Build the film's timeline from lines.json / cues.json: the voice leads, the picture follows it.
 """
@@ -44,30 +46,48 @@ VOICES = {   # name -> (folder, onnx file); fetched by generator/setup.sh from t
 MAX_CHARS, MAX_WORDS = 26, 5
 
 
-def load_voice(name):
-    from piper import PiperVoice
-    if name not in VOICES:
-        sys.exit(f'narrate.py: unknown voice {name!r}; choose one of {", ".join(VOICES)}')
-    folder, onnx = VOICES[name]
-    path = os.path.join(MODELS, folder, onnx)
-    if not os.path.exists(path):
-        sys.exit(f'narrate.py: voice model missing at {path}\n  run: . generator/setup.sh   (downloads it from github.com/k2-fsa/sherpa-onnx releases)')
-    return PiperVoice.load(path)
+KOKORO = ('kokoro', 'kokoro-v1.0.onnx', 'voices-v1.0.bin')   # from github.com/thewh1teagle/kokoro-onnx releases
 
 
-def synth(voice, text, speed, speaker=None):
-    from piper import SynthesisConfig
-    sid = None
-    if speaker is not None:
-        ids = voice.config.speaker_id_map or {}
-        sid = ids.get(speaker, 0)
-    cfg = SynthesisConfig(speaker_id=sid, length_scale=1.0 / speed, noise_scale=0.6, noise_w_scale=0.75)
-    a = np.concatenate([c.audio_float_array for c in voice.synthesize(text, cfg)])
-    sr = voice.config.sample_rate
-    nz = np.where(np.abs(a) > np.abs(a).max() * .02)[0]
-    if len(nz):
-        a = a[max(0, nz[0] - int(.03 * sr)): nz[-1] + int(.08 * sr)]
-    return a.astype(np.float32), sr
+class Engine:
+    """Kokoro for English, Piper for German; synth(text, speed, speaker) -> (float32 mono, sample_rate), silence trimmed."""
+
+    def __init__(self, lang, name):
+        self.lang = lang
+        if lang == 'de':
+            from piper import PiperVoice
+            name = name or 'thorsten-high'
+            if name not in VOICES:
+                sys.exit(f'narrate.py: unknown German voice {name!r}; choose one of {", ".join(VOICES)}')
+            folder, onnx = VOICES[name]
+            path = os.path.join(MODELS, folder, onnx)
+            if not os.path.exists(path):
+                sys.exit(f'narrate.py: voice model missing at {path}\n  run: . generator/setup.sh')
+            self.piper = PiperVoice.load(path); self.sr = self.piper.config.sample_rate
+        else:
+            from kokoro_onnx import Kokoro
+            model, voices = (os.path.join(MODELS, KOKORO[0], f) for f in KOKORO[1:])
+            if not os.path.exists(model):
+                sys.exit(f'narrate.py: Kokoro model missing at {model}\n  run: . generator/setup.sh')
+            self.kokoro = Kokoro(model, voices); self.voice = name or 'af_heart'
+            if self.voice not in self.kokoro.get_voices():
+                sys.exit(f'narrate.py: unknown voice {self.voice!r}; available: {", ".join(self.kokoro.get_voices())}')
+            self.sr = 24000
+
+    def synth(self, text, speed, speaker=None):
+        if self.lang == 'de':
+            from piper import SynthesisConfig
+            ids = self.piper.config.speaker_id_map or {}
+            sid = ids.get(speaker, 0) if speaker else None
+            cfg = SynthesisConfig(speaker_id=sid, length_scale=1.0 / speed, noise_scale=0.6, noise_w_scale=0.75)
+            a = np.concatenate([c.audio_float_array for c in self.piper.synthesize(text, cfg)])
+        else:
+            a, self.sr = self.kokoro.create(text, voice=speaker or self.voice, speed=speed, lang='en-gb' if (speaker or self.voice)[:1] == 'b' else 'en-us')
+        sr = self.sr
+        nz = np.where(np.abs(a) > np.abs(a).max() * .02)[0]
+        if len(nz):
+            a = a[max(0, nz[0] - int(.03 * sr)): nz[-1] + int(.08 * sr)]
+        return a.astype(np.float32), sr
 
 
 def write_wav(path, a, sr):
@@ -115,14 +135,15 @@ def main():
     if isinstance(spec, list):
         spec = {'lines': spec}
     os.makedirs(out, exist_ok=True)
-    voice = load_voice(spec.get('voice', 'thorsten-high'))
+    lang = spec.get('lang', 'en')
+    eng = Engine(lang, spec.get('voice'))
     speed = float(spec.get('speed', 1.0))
-    sr = voice.config.sample_rate
+    sr = eng.sr
     t = float(spec.get('lead', 0.25))
     track, lines, cues, words, dur = [], [], [], [], {}
     for i, L in enumerate(spec['lines']):
         lid = str(L.get('id', i + 1))
-        a, _ = synth(voice, L.get('say', L['text']), float(L.get('speed', speed)), L.get('speaker'))
+        a, _ = eng.synth(L.get('say', L['text']), float(L.get('speed', speed)), L.get('speaker'))
         write_wav(os.path.join(out, f'{lid}.wav'), a, sr)
         d = len(a) / sr; dur[lid] = round(d, 3)
         if 'at' in L:
@@ -158,12 +179,12 @@ def main():
     json.dump(dur, open(os.path.join(out, 'dur.json'), 'w'), indent=1)
     for name, data in (('lines.json', lines), ('cues.json', cues), ('words.json', words)):
         json.dump(data, open(os.path.join(out, name), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
-    with open(os.path.join(out, 'subtitles_de.srt'), 'w', encoding='utf-8') as f:
+    with open(os.path.join(out, f'subtitles_{lang}.srt'), 'w', encoding='utf-8') as f:
         for j, c in enumerate(cues, 1):
             f.write(f"{j}\n{srt_time(c['t0'])} --> {srt_time(c['t1'])}\n{c['text']}\n\n")
     print(f'narration: {total:.2f} s, {len(lines)} lines, {len(cues)} subtitle cues -> {out}')
     if '--check' in sys.argv:
-        sys.exit(subprocess.call([sys.executable, os.path.join(HERE, 'asr_de.py'), args[0], out]))
+        sys.exit(subprocess.call([sys.executable, os.path.join(HERE, 'asr.py'), args[0], out]))
 
 
 if __name__ == '__main__':
