@@ -5,7 +5,7 @@
 NARRATION_DIR is the folder narrate.py wrote (cues.json + words.json). Every subtitle chunk appears with a short pop,
 the word being spoken lights up in the accent colour. House style: Space Grotesk 700, white, dark outline (#0d1326),
 bottom edge of the text at y≈1350 of 1920 (above the YouTube Shorts buttons and title), accent #ffb02e.
-Fonts: generator/fonts/ (Space Grotesk, OFL). Audio is copied unchanged; video is re-encoded H.264 yuv420p +faststart.
+Fonts: generator/fonts/ (Space Grotesk, OFL). Audio is loudness-normalised to -14 LUFS (YouTube target), AAC 160k; video is re-encoded H.264 yuv420p +faststart.
 
 Use it as the last step when the page itself does not draw the captions. If a style draws its own captions in the
 page (allowed when they follow the same rules: always on, large, readable without sound), skip this script.
@@ -71,7 +71,7 @@ def main():
     fonts = os.path.join(HERE, 'fonts')
     vf = f"ass={ass}:fontsdir={fonts}"
     cmd = [ff, '-y', '-v', 'error', '-i', a.film, '-vf', vf, '-c:v', 'libx264', '-preset', 'medium', '-crf', str(a.crf),
-           '-pix_fmt', 'yuv420p', '-c:a', 'copy', '-movflags', '+faststart', a.out]
+           '-pix_fmt', 'yuv420p', '-af', 'loudnorm=I=-14:TP=-1.5:LRA=11', '-ar', '48000', '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', a.out]
     print(' '.join(cmd)); sys.exit(subprocess.call(cmd))
 
 

@@ -11,13 +11,13 @@ cyc = [w for w in WORDS if w['line'] == 'cycle'][:4]
 why = [w for w in WORDS if w['line'] == 'why']
 def wt(word, line):
     return next(w['t0'] for w in WORDS if w['line'] == line and w['w'].startswith(word))
-t_blue = wt('blau', 'why'); t_red = wt('rot', 'why'); t_ab = wt('ab', 'why'); t_zur = wt('zurück', 'why')
+t_ab = wt('gives', 'why'); t_zur = wt('takes', 'why')
 
 def mix(a, b, k): return tuple(int(a[i] + (b[i] - a[i]) * k) for i in range(3))
 def ease(x): x = min(1, max(0, x)); return x * x * (3 - 2 * x)
 
 def color_at(t):
-    """0 = red, 1 = blue. Hook: slow natural oscillation; cycle: snaps on each spoken word; why: synced to blau/rot."""
+    """0 = red, 1 = blue. Hook: slow natural oscillation; cycle: snaps on each spoken word; why: synced to the spoken words."""
     if t < cyc[0]['t0'] - 0.05:
         return 0.5 - 0.5 * math.cos(2 * math.pi * (t + 0.2) / 3.2)
     if t < cyc[-1]['t1']:
@@ -70,7 +70,7 @@ def frame(t):
     d.line(poly + [poly[0]], fill=(230, 236, 255, 255), width=10, joint='curve')
     d.line([(W // 2 - 220, 1000), (W // 2 - 240, 1120)], fill=(255, 255, 255, 120), width=12)
     # big state label: ROT / BLAU, right on the flask
-    name = 'ROT' if k < 0.5 else 'BLAU'
+    name = 'RED' if k < 0.5 else 'BLUE'
     tw = d.textlength(name, font=fBig)
     d.rounded_rectangle((W / 2 - tw / 2 - 40, 225, W / 2 + tw / 2 + 40, 375), 40, fill=liquid + (255,), outline=WHITE, width=5)
     d.text((W / 2, 300), name, font=fBig, fill=WHITE, anchor='mm')
@@ -85,12 +85,12 @@ def frame(t):
     for a, b in zip(pts, pts[1:]):
         d.line([a[:2], b[:2]], fill=mix(RED, BLUE, b[2]) + (255,), width=8)
     if pts: d.ellipse((pts[-1][0] - 12, pts[-1][1] - 12, pts[-1][0] + 12, pts[-1][1] + 12), fill=WHITE)
-    d.text((gx0, gy0 - 8), 'blau', font=fSm, fill=(150, 170, 255), anchor='lb')
-    d.text((gx0, gy1 + 50), 'rot', font=fSm, fill=(255, 120, 130), anchor='lb')
+    d.text((gx0, gy0 - 8), 'blue', font=fSm, fill=(150, 170, 255), anchor='lb')
+    d.text((gx0, gy1 + 50), 'red', font=fSm, fill=(255, 120, 130), anchor='lb')
     # hook tag
     if t < L['hook']['t1']:
         a = int(255 * ease(t / 0.3))
-        d.text((W / 2, 425), 'von ganz allein!', font=fMid, fill=ACC + (a,), anchor='mm')
+        d.text((W / 2, 425), 'all by itself!', font=fMid, fill=ACC + (a,), anchor='mm')
     # mechanism: iron ion with electron hopping off and back
     if L['why']['t0'] - 0.2 <= t < L['end']['t0']:
         a = int(255 * ease((t - L['why']['t0'] + 0.2) / 0.3))
@@ -113,7 +113,7 @@ def frame(t):
     if t >= L['end']['t0']:
         a = int(255 * ease((t - L['end']['t0']) / 0.3))
         n = 1 + int((t - L['end']['t0']) / 2.0)
-        d.text((W / 2, 425), f'Zyklus {n + 6}', font=fMid, fill=ACC + (a,), anchor='mm')
+        d.text((W / 2, 425), f'cycle {n + 6}', font=fMid, fill=ACC + (a,), anchor='mm')
     return im
 
 ff = sys.argv[1]
