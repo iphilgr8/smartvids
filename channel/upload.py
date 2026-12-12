@@ -59,7 +59,7 @@ def main():
     p.add_argument("--tags", default=""); p.add_argument("--privacy", default="private")
     p.add_argument("--publish-at", help="ISO time; needs --privacy private, publishes then")
     p.add_argument("--category", default="27", help="27 Education, 28 Science & Technology")
-    p.add_argument("--lang", default="de"); p.add_argument("--srt")
+    p.add_argument("--lang", default="en"); p.add_argument("--srt")
     a = p.parse_args()
     tok = token()
 
@@ -94,7 +94,7 @@ def main():
     if a.srt:  # optional soft captions in addition to the burned-in ones
         boundary = "funke" + str(int(time.time()))
         body = (f"--{boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n"
-                + json.dumps({"snippet": {"videoId": vid, "language": a.lang, "name": "Deutsch"}})
+                + json.dumps({"snippet": {"videoId": vid, "language": a.lang, "name": "English"}})
                 + f"\r\n--{boundary}\r\nContent-Type: application/octet-stream\r\n\r\n").encode() \
                + open(a.srt, "rb").read() + f"\r\n--{boundary}--\r\n".encode()
         call("POST", f"{API}/upload/youtube/v3/captions?uploadType=multipart&part=snippet", tok, body,

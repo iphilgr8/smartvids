@@ -3,7 +3,7 @@
 import { createRequire } from 'node:module';
 const { chromium } = createRequire(import.meta.url)('playwright');
 import fs from 'node:fs';
-const [name = 'Funke', tag = 'Jeden Tag ein Aha in 60 Sekunden.', fontDir, outDir = '.'] = process.argv.slice(2);
+const [name = 'Daily Spark', tag = 'One aha a day, in 60 seconds.', fontDir, outDir = '.'] = process.argv.slice(2);
 const font = w => fs.readFileSync(`${fontDir}/space-grotesk-latin-${w}-normal.woff2`).toString('base64');
 const css = `@font-face{font-family:SG;font-weight:500;src:url(data:font/woff2;base64,${font(500)})}
 @font-face{font-family:SG;font-weight:700;src:url(data:font/woff2;base64,${font(700)})}

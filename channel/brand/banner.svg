@@ -14,6 +14,6 @@
 <path d="M 610.0 120.0 Q 619.9 180.1 680.0 190.0 Q 619.9 199.9 610.0 260.0 Q 600.1 199.9 540.0 190.0 Q 600.1 180.1 610.0 120.0 Z" fill="#ffb02e"/>
 <path d="M 205.0 594.0 Q 211.5 633.5 251.0 640.0 Q 211.5 646.5 205.0 686.0 Q 198.5 646.5 159.0 640.0 Q 198.5 633.5 205.0 594.0 Z" fill="#20d6c7"/>
 <circle cx="400" cy="410" r="34" fill="#fff"/></g>
-<text x="920" y="712" font-family="SG" font-weight="700" font-size="128" fill="#fff" letter-spacing="-2">Funke</text>
-<text x="924" y="800" font-family="SG" font-weight="500" font-size="52" fill="#fff" fill-opacity=".72">Jeden Tag ein Aha in 60 Sekunden.</text>
+<text x="920" y="712" font-family="SG" font-weight="700" font-size="128" fill="#fff" letter-spacing="-2">Daily Spark</text>
+<text x="924" y="800" font-family="SG" font-weight="500" font-size="52" fill="#fff" fill-opacity=".72">One aha a day, in 60 seconds.</text>
 </svg>

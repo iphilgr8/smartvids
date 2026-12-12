@@ -1,6 +1,6 @@
-# Funke Shorts channel
+# Daily Spark Shorts channel (English)
 
-Daily German knowledge Shorts with fixed weekday rubrics, one house look, voice and burned-in subtitles.
+Daily English knowledge Shorts with fixed weekday rubrics, one house look, voice and burned-in subtitles.
 
 - `rubrics.json`: weekday rubrics, topic pools, house styles, colours
 - `pick.mjs`: today's rubric and topic
