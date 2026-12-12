@@ -1,0 +1,33 @@
+{
+ "lang": "en",
+ "voice": "af_heart",
+ "speed": 1.05,
+ "lines": [
+  {
+   "id": "hook",
+   "text": "Watch closely: this liquid changes color all by itself.",
+   "pause": 0.5
+  },
+  {
+   "id": "cycle",
+   "text": "Red. Blue. Red. Blue. Over and over, and nobody adds a thing.",
+   "say": "Red, blue, red, blue. Over and over, and nobody adds a thing.",
+   "pause": 0.5
+  },
+  {
+   "id": "name",
+   "text": "It's called the Belousov-Zhabotinsky reaction.",
+   "asr": "It's called the Belausov-Zhabotinsky reaction."
+  },
+  {
+   "id": "why",
+   "text": "The dye holds an iron atom. When it gives up an electron, it turns blue. When it takes one back, it's red again.",
+   "pause": 0.4
+  },
+  {
+   "id": "end",
+   "text": "A chemical clock that keeps ticking for minutes.",
+   "pause": 0.6
+  }
+ ]
+}
