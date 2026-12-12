@@ -1,14 +1,17 @@
 # Daily Spark Shorts: the daily run
 
-You are the unattended daily run of the **Daily Spark** YouTube Shorts channel (English) (repo `iphilgr8/smartvids`). Nobody is watching: never ask questions, never wait, decide yourself. Make **one** Short for today, put it into the Funke app and upload it to YouTube.
+You are the unattended daily run of the **Daily Spark** YouTube Shorts channel (English) (repo `iphilgr8/smartvids`). Nobody is watching: never ask questions, never wait, decide yourself. Make **one** Short for today, deliver it in your project thread, and upload it to YouTube as private if the credentials are set. Philipp reviews every Short himself and decides to post or discard it.
 
-Funke app (Claude artifact, also the run's memory): slug `d786e4c4-1acb-43b9-a4ac-c7e2492767cb`. Use the `claude-artifacts` tools `db_get`, `db_list`, `db_write`, `upload_asset` (load them with ToolSearch first).
+Everything a run keeps lives in the project folder `/mnt/project-files/shorts/` (a network mount: use the trailing slash, never search the whole of `/mnt/project-files`). One folder per day: `/mnt/project-files/shorts/DATE/` with `final.mp4`, `poster.jpg`, `subtitles_en.srt` and `meta.json`.
 
 ## 1. Is there work?
 
-- `DATE=$(TZ=Europe/Vienna date +%F)`.
-- `db_list` collection `shorts`. If `shorts/DATE` exists with `status` `uploaded` or `ready`, stop. If `producing` and less than 3 hours old, stop.
-- Write `/tmp/shorts.json`: one object per doc (`date`, `rubric`, `topic`, `title`).
+- `DATE=$(TZ=Europe/Vienna date +%F)`; `OUT=/mnt/project-files/shorts/$DATE/`.
+- If `$OUT/meta.json` exists with `status` `uploaded` or `ready`, stop. If `producing` and `startedAt` less than 3 hours ago, stop.
+- History for the pick:
+  ```sh
+  node -e 'const fs=require("fs"),d="/mnt/project-files/shorts/";const h=fs.existsSync(d)?fs.readdirSync(d).filter(f=>fs.existsSync(d+f+"/meta.json")).map(f=>JSON.parse(fs.readFileSync(d+f+"/meta.json"))):[];fs.writeFileSync("/tmp/shorts.json",JSON.stringify(h))'
+  ```
 
 ## 2. Rubric, topic, fact
 
@@ -18,8 +21,8 @@ node channel/pick.mjs /tmp/shorts.json "$DATE" > /tmp/pick.json
 
 The weekday decides the rubric (Mon Space, Tue Body, Wed History Gossip, Thu Tech, Fri Psych, Sat Chemistry, Sun Nature, see `channel/rubrics.json`), the pick gives a topic and the house style. Inside that topic choose **one concrete, surprising, true fact** not in `recentTitles`, something a curious adult says "wow" to. Prefer a current hook (a discovery, an anniversary, the news) when one fits. Check it with WebSearch and keep two good https sources. Health facts only from solid sources.
 
-`db_write` op `set`, path `shorts/DATE`:
-`{ "date", "status": "producing", "startedAt", "rubric", "rubricName", "topic", "style", "title": "<English, max 6 words>", "hook": "<first spoken sentence, English>", "fact": "<2-3 English sentences>" }`
+`mkdir -p $OUT` and write `$OUT/meta.json`:
+`{ "date", "status": "producing", "startedAt", "rubric", "rubricName", "topic", "style", "title": "<English, max 6 words>", "hook": "<first spoken sentence, English>", "fact": "<2-3 English sentences>", "sources": [{"title","url"}] }`
 
 ## 3. Make the Short
 
@@ -30,36 +33,33 @@ Produce it exactly as `generator/DAILY.md` step 3 says (setup, Lemo-Opuscar, voi
 - **Story**: the hook is spoken and shown in the first 2 seconds (a question or a startling image), then the mechanism shown visually step by step, then the payoff. End with a question to the viewers (shown and spoken), then a 2 s end card: the spark logo (`channel/brand/profile.svg`) with "Daily Spark" and "One aha a day".
 - If `channel/rubrics.json` has a `rule` for the rubric, follow it.
 
-## 4. Publish
+## 4. Deliver
 
-1. App: `upload_asset` (copy the files to `/home/user` first) `final.mp4` as `DATE.mp4` and `poster.jpg` as `DATE.jpg`. Then `db_write` op `set` on `drops/DATE` (so the app plays it) with `{ "date", "status": "ready", "top": "<rubric>", "sub": "<rubric>", "leaf": "<topic>", "style", "title", "fact", "video", "poster", "durationSec", "sources", "readyAt" }`, unless `drops/DATE` already exists.
+1. Copy `final.mp4`, `poster.jpg` and `subtitles_en.srt` (if it exists) from `/tmp/funke/DATE` into `$OUT`.
 2. YouTube, if `YT_REFRESH_TOKEN` is set:
    ```sh
-   python3 channel/upload.py --file /tmp/funke/DATE/final.mp4 --title "<title> #Shorts" \
+   python3 channel/upload.py --file $OUT/final.mp4 --title "<title> #Shorts" \
      --description "<hook>\n\n<fact>\n\nSources:\n<url 1>\n<url 2>\n\n<rubricName> · One aha a day.\n#Shorts #DidYouKnow #Science #DailySpark #<Rubric>" \
-     --tags "facts,did you know,science,<rubric>,<topic>" --lang en --srt /tmp/funke/DATE/subtitles_en.srt
+     --tags "facts,did you know,science,<rubric>,<topic>" --lang en --srt $OUT/subtitles_en.srt
    ```
-   Leave out `--srt` if the file does not exist. **Always upload as private, never public, never with `--publish-at`**: Philipp reviews every Short himself and decides to post or discard it.
-3. `db_get` `shorts/DATE`, then `db_write` op `update` with `ifVersion`: `{ "status": "uploaded" (or "ready" without YouTube), "youtubeId", "youtubeUrl", "video", "poster", "sources", "readyAt" }`.
+   Leave out `--srt` if the file does not exist. **Always private** (the default): never `--privacy public`, never `--publish-at`.
+3. Update `$OUT/meta.json`: `"status": "uploaded"` (or `"ready"` without YouTube), `"durationSec"`, `"youtubeId"`, `"youtubeUrl"`, `"readyAt"`, and `"uploadError"` if the upload failed.
 
 ## 5. If it failed
 
-`db_write` op `update` on `shorts/DATE`: `{ "status": "failed", "error": "<one line>" }`. A failed YouTube upload after a good film: status `ready`, field `uploadError`. End with a short German summary for Philipp.
+Write `"status": "failed", "error": "<one line>"` into `$OUT/meta.json` and say in your thread what broke, so the next run (or Philipp) can fix it.
 
-## 6. Final message (Philipp gets it as a push notification)
+## 6. Final message in your thread (Philipp gets it as a notification)
 
-On success, end with exactly this, in German:
+Post it with `post_message`, attach `$OUT/final.mp4` (and `poster.jpg`) as files, in German, short:
 
-```
-Neuer Short bereit zur Freigabe: "<title>" (<rubricName>, <durationSec> s)
-Ansehen und entscheiden: https://studio.youtube.com/video/<youtubeId>/edit
-Posten: Sichtbarkeit auf Öffentlich. Verwerfen: Video löschen.
-```
+- uploaded: `Neuer Short zur Freigabe: "<title>" (<rubricName>, <n> s). Video hängt an. Posten: in YouTube Studio auf Öffentlich stellen: https://studio.youtube.com/video/<youtubeId>/edit · Verwerfen: dort löschen.`
+- no YouTube yet: `Neuer Short: "<title>" (<rubricName>, <n> s). Video hängt an. Zum Posten herunterladen und in der YouTube-App hochladen.` Below it the ready-to-copy title and description.
 
-Without YouTube (no `YT_REFRESH_TOKEN` or upload failed), point to the Funke app instead: https://claude.ai/artifact/Tcd7f2n3RQx8ShucBpVv9x
+Then resolve your thread only if the run failed and nothing can be done; otherwise leave it open for Philipp's decision.
 
 ## Never
 
 - Change the repo, except a fix to `channel/` or `generator/` on branch `claude/funke-daily-fix` with a pull request.
-- Upload more than one video per day, or anything that is not today's Short.
-- Touch `profile/main` or other days' docs.
+- Upload more than one video per day, anything that is not today's Short, or anything public.
+- Touch other days' folders in `/mnt/project-files/shorts/`.
