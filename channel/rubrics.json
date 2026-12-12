@@ -1,0 +1,27 @@
+{
+  "channel": "Funke",
+  "tagline": "Jeden Tag ein Aha in 60 Sekunden.",
+  "hashtags": ["#Shorts", "#Wissen", "#Funke"],
+  "publishHourVienna": 17,
+  "houseStyles": {
+    "flat-space-explainer": "Hausstil A: flache Vektorgrafik auf Nachtblau #0d1326, Akzente im Markenverlauf",
+    "whiteboard": "Hausstil B: Whiteboard-Handschrift, Linien schwarz, Hervorhebungen in den Markenfarben"
+  },
+  "days": {
+    "1": { "id": "weltall", "name": "Weltall-Montag", "color": "#7b6cff", "style": "flat-space-explainer",
+           "pool": ["Schwarze Löcher", "Planeten und Monde", "Exoplaneten", "Sterne und Supernovae", "Raumfahrt und Sonden", "Größenvergleiche im All", "Zeit und Licht im All", "Artemis und der Mond"] },
+    "2": { "id": "koerper", "name": "Körper-Dienstag", "color": "#ff3d8b", "style": "flat-space-explainer",
+           "pool": ["Gehirn", "Sinne und Wahrnehmung", "Schlaf", "Immunsystem", "Koffein, Zucker und Co.", "Muskeln und Knochen", "Herz und Blut", "Verdauung"] },
+    "3": { "id": "geschichte", "name": "Geschichte-Gossip-Mittwoch", "color": "#ffb02e", "style": "whiteboard",
+           "pool": ["Skurrile Bräuche", "Vergessene Skandale", "Alltag im alten Rom", "Hochstapler und Betrüger", "Irrtümer der Geschichte", "Zufallsentdeckungen", "Mittelalter-Mythen", "Kuriose Herrscher"] },
+    "4": { "id": "technik", "name": "Technik-Donnerstag", "color": "#20d6c7", "style": "flat-space-explainer",
+           "pool": ["Wie KI funktioniert", "Chips und Computer", "Internet unter der Haube", "Alltagserfindungen", "Bauwerke und Brücken", "Verkehr und Fliegen", "Energie und Batterien", "Verschlüsselung"] },
+    "5": { "id": "psycho", "name": "Psycho-Freitag", "color": "#c86bff", "style": "whiteboard",
+           "pool": ["Denkfehler", "Biases im Alltag", "Prokrastination", "Gewohnheiten", "Gedächtnis", "Gruppen und Gruppendruck", "Optische Täuschungen", "Glück und Motivation"] },
+    "6": { "id": "chemie", "name": "Chemie-Samstag", "color": "#ff6a3d", "style": "flat-space-explainer",
+           "pool": ["Farbwechsel-Reaktionen", "Elemente mit Superkräften", "Chemie in der Küche", "Feuer und Flammenfarben", "Kristalle", "Materialien des Alltags", "Säuren und Basen", "Leuchtende Chemie"],
+           "rule": "Das Phänomen muss im Bild sichtbar passieren (Farbumschlag, Flamme, Kristallwachstum), mit Vorher/Nachher und Moleküldarstellung." },
+    "0": { "id": "natur", "name": "Natur-Sonntag", "color": "#3ddc84", "style": "flat-space-explainer",
+           "pool": ["Extreme Tiere", "Tiefsee", "Pilznetzwerke", "Pflanzen mit Tricks", "Vulkane und Wetter", "Tierintelligenz", "Dinosaurier", "Ozeane"] }
+  }
+}
