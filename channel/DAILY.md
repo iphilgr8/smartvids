@@ -23,7 +23,7 @@ The weekday decides the rubric (Mon Space, Tue Body, Wed History Gossip, Thu Tec
 
 ## 3. Make the Short
 
-Produce it exactly as `generator/DAILY.md` step 3 says (setup, Lemo-Opuscar, voice, burned-in subtitles, the phenomenon visible in the picture, 40 to 60 s, 1080×1920, under 19 MB, `poster.jpg`), project folder `/tmp/funke/DATE`, with these channel rules on top. **Language: English** for everything in the film and on YouTube (narration, on-screen text, subtitles, title, description), whatever step 3 says about German; use its English voice and English subtitle file. Only the run's final summary is German.
+Produce it exactly as `generator/DAILY.md` step 3 says (setup, Lemo-Opuscar, voice, burned-in subtitles, the phenomenon visible in the picture, 40 to 60 s, 1080×1920, under 19 MB, `poster.jpg`), project folder `/tmp/funke/DATE`, with these channel rules on top. **Language: English** for everything in the film and on YouTube (narration, on-screen text, subtitles, title, description), use the English voice and subtitles from step 3. Only the run's final summary is German.
 
 - **Style**: the pick's `style` (one of the two house styles), never another one. Colours: background `#0d1326` (whiteboard: white board, accents only), accents `#ff3d8b`, `#ffb02e`, `#20d6c7`, the rubric's `color` for the rubric badge. Font for all text: Space Grotesk (`npm pack @fontsource/space-grotesk`).
 - **Same frame every day**: a rubric badge (rounded pill, rubric colour, white text, e.g. "CHEMISTRY SATURDAY") at the top for the whole film, below the top 220 px of Shorts UI; subtitles as step 3 says; nothing important in the bottom 420 px or the right 140 px (Shorts buttons).
@@ -37,7 +37,7 @@ Produce it exactly as `generator/DAILY.md` step 3 says (setup, Lemo-Opuscar, voi
    ```sh
    python3 channel/upload.py --file /tmp/funke/DATE/final.mp4 --title "<title> #Shorts" \
      --description "<hook>\n\n<fact>\n\nSources:\n<url 1>\n<url 2>\n\n<rubricName> · One aha a day.\n#Shorts #DidYouKnow #Science #DailySpark #<Rubric>" \
-     --tags "facts,did you know,science,<rubric>,<topic>" --lang en --srt /tmp/funke/DATE/<english .srt from step 3>
+     --tags "facts,did you know,science,<rubric>,<topic>" --lang en --srt /tmp/funke/DATE/subtitles_en.srt
    ```
    Leave out `--srt` if the file does not exist. **Always upload as private, never public, never with `--publish-at`**: Philipp reviews every Short himself and decides to post or discard it.
 3. `db_get` `shorts/DATE`, then `db_write` op `update` with `ifVersion`: `{ "status": "uploaded" (or "ready" without YouTube), "youtubeId", "youtubeUrl", "video", "poster", "sources", "readyAt" }`.
