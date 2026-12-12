@@ -1,0 +1,7 @@
+{"lines":[
+ {"id":"hook","text":"Schau genau hin: Diese Flüssigkeit wechselt von ganz allein die Farbe.","pause":0.5},
+ {"id":"cycle","text":"Rot. Blau. Rot. Blau. Immer weiter, ohne dass jemand etwas dazugibt.","say":"Rot, blau, rot, blau, immer weiter, ohne dass jemand etwas dazugibt.","pause":0.5},
+ {"id":"name","text":"Das ist die Belousov-Zhabotinsky-Reaktion.","say":"Das ist die Beloussow-Schabotinski-Reaktion.","asr":"Das ist die Beloussow-Schabotinski-Reaktion."},
+ {"id":"why","text":"Der Farbstoff enthält Eisen. Gibt es ein Elektron ab, wird er blau. Holt es sich eins zurück, wird er wieder rot.","pause":0.4},
+ {"id":"end","text":"Eine Uhr aus Chemie, die minutenlang tickt.","pause":0.6}
+]}
