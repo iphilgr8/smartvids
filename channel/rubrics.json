@@ -9,15 +9,14 @@
     "#DailySpark"
   ],
   "houseStyles": {
-    "flat-space-explainer": "House style A: flat vector animation on night blue #0d1326, accents in the brand gradient",
-    "whiteboard": "House style B: whiteboard handwriting, black lines, highlights in the brand colours"
+    "spark-sticker": "The one house style since 2026-12-13: flat sticker look (cream outlines, hard ink shadow) on night blue #0d1326, mascot Sparky. Spec: generator/SPARK_STYLE.md, drawn with generator/spark_style.py"
   },
   "days": {
     "1": {
       "id": "space",
       "name": "Space Monday",
       "color": "#7b6cff",
-      "style": "flat-space-explainer",
+      "style": "spark-sticker",
       "pool": [
         "Black holes",
         "Planets and moons",
@@ -33,7 +32,7 @@
       "id": "body",
       "name": "Body Tuesday",
       "color": "#ff3d8b",
-      "style": "flat-space-explainer",
+      "style": "spark-sticker",
       "pool": [
         "The brain",
         "Senses and perception",
@@ -49,7 +48,7 @@
       "id": "history",
       "name": "History Gossip Wednesday",
       "color": "#ffb02e",
-      "style": "whiteboard",
+      "style": "spark-sticker",
       "pool": [
         "Bizarre customs",
         "Forgotten scandals",
@@ -65,7 +64,7 @@
       "id": "tech",
       "name": "Tech Thursday",
       "color": "#20d6c7",
-      "style": "flat-space-explainer",
+      "style": "spark-sticker",
       "pool": [
         "How AI works",
         "Chips and computers",
@@ -81,7 +80,7 @@
       "id": "psych",
       "name": "Psych Friday",
       "color": "#c86bff",
-      "style": "whiteboard",
+      "style": "spark-sticker",
       "pool": [
         "Thinking errors",
         "Everyday biases",
@@ -97,7 +96,7 @@
       "id": "chemistry",
       "name": "Chemistry Saturday",
       "color": "#ff6a3d",
-      "style": "flat-space-explainer",
+      "style": "spark-sticker",
       "pool": [
         "Colour-change reactions",
         "Elements with superpowers",
@@ -114,7 +113,7 @@
       "id": "nature",
       "name": "Nature Sunday",
       "color": "#3ddc84",
-      "style": "flat-space-explainer",
+      "style": "spark-sticker",
       "pool": [
         "Extreme animals",
         "The deep sea",
