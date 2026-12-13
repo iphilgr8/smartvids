@@ -1,4 +1,4 @@
-"""Daily Spark house style "Sticker": the one look of every Short (see generator/SPARK_STYLE.md).
+"""Daily Spark house style "Neon-Flat": the one look of every Short (see generator/SPARK_STYLE.md).
 
 Draw every frame with this module, so all films look alike. Import it from a render script:
 
@@ -6,10 +6,10 @@ Draw every frame with this module, so all films look alike. Import it from a ren
     from spark_style import *
 
     c = Canvas(seed=DATE_SEED)                       # night-blue background, same every frame of a film
-    c.circle(330, 760, 200, BLUE)                    # flat fill, cream outline, hard ink shadow
+    c.circle(330, 760, 200, BLUE, halo=.5)           # flat fill, light rim top-left, optional soft halo
     c.shape(points, CORAL)                           # any polygon, in 1080x1920 coordinates
-    c.arrow(565, 665, 782, 565)                      # cream arrow with shadow
-    c.number('3.8 cm', 540, 1060)                    # the big number, gold, outlined
+    c.arrow(565, 665, 782, 565)                      # teal arrow, round caps
+    c.number('3.8 cm', 540, 1060)                    # the big number, gold
     c.label('farther away', 540, 1150)               # small cream text
     c.tag('SLOW MOTION', 300, 1180, TEAL)            # pill tag inside the scene
     c.mascot(880, 880, 95, t=t, mood='wow')          # Sparky, the recurring guide
@@ -34,7 +34,7 @@ W, H = 1080, 1920
 BG = (13, 19, 38)          # night blue background
 BG2 = (24, 33, 64)         # ground / second plane
 INK = (7, 10, 22)          # hard shadows, pupils
-CREAM = (255, 243, 223)    # every outline, arrows, small text
+CREAM = (255, 243, 223)    # small text, labels
 PINK = (255, 61, 139)
 GOLD = (255, 176, 46)      # numbers, highlights, heat
 TEAL = (32, 214, 199)      # water, cold, "good"
@@ -47,9 +47,7 @@ SKIN = (246, 196, 160)
 GREY = (205, 210, 225)
 WHITE = (255, 255, 255)
 
-OUTLINE = 8      # px at 1x, outline of main objects
-OUTLINE_SMALL = 5
-SHADOW = (12, 14)  # hard shadow offset at 1x
+RIM = 10         # px at 1x: lighter edge on the top-left of every main object (light from top-left)
 
 
 def hexc(h):
@@ -112,14 +110,25 @@ def _sc(pts): return [(x * S, y * S) for x, y in pts]
 
 @lru_cache(None)
 def _background(seed):
-    img = Image.new('RGB', (W * S, H * S), BG); d = ImageDraw.Draw(img); rnd = random.Random(seed)
-    for _ in range(40):
-        x, y = rnd.uniform(0, W * S), rnd.uniform(0, H * S * .78); r = rnd.uniform(2, 5) * S
-        d.ellipse((x - r, y - r, x + r, y + r), fill=(40, 52, 92))
-    for _ in range(3):
-        x, y, r = rnd.uniform(80, 1000), rnd.uniform(240, 1300), rnd.uniform(10, 22)
-        d.polygon(_sc(spark_pts(x, y, r)), fill=(44, 58, 104))
+    rnd = random.Random(seed)
+    g = Image.new('RGB', (W // 8, H // 8), BG); gd = ImageDraw.Draw(g)
+    cx, cy = rnd.uniform(.35, .65) * W / 8, rnd.uniform(.3, .45) * H / 8
+    gd.ellipse((cx - 60, cy - 70, cx + 60, cy + 70), fill=(30, 36, 80))
+    img = g.filter(ImageFilter.GaussianBlur(28)).resize((W * S, H * S), Image.BICUBIC)
+    d = ImageDraw.Draw(img)
+    for _ in range(70):
+        x, y = rnd.uniform(0, W * S), rnd.uniform(0, H * S * .75); r = rnd.uniform(1, 3) * S
+        d.ellipse((x - r, y - r, x + r, y + r), fill=(120, 130, 170))
     return img
+
+
+def _soft(img, draw_fn, blur, strength):
+    """Additive soft light, drawn at 1/4 size for speed. draw_fn(ImageDraw, scale) draws in 1x coordinates * scale."""
+    q = 4; g = Image.new('RGB', (W * S // q, H * S // q), (0, 0, 0))
+    draw_fn(ImageDraw.Draw(g), S / q)
+    g = g.filter(ImageFilter.GaussianBlur(max(1, blur * S / q))).resize(img.size, Image.BICUBIC)
+    if strength != 1: g = g.point(lambda v: int(v * strength))
+    return ImageChops.add(img, g)
 
 
 @lru_cache(None)
@@ -140,14 +149,22 @@ class Canvas:
         self.img = _background(seed).copy() if background else Image.new('RGB', (W * S, H * S), BG)
         self.d = ImageDraw.Draw(self.img)
 
-    # -- objects: flat fill + cream outline + hard ink shadow --
-    def shape(self, pts, fill, outline=True, shadow=True, width=OUTLINE, outline_color=CREAM):
+    # -- objects: flat fill + light rim top-left (+ optional soft halo in its own colour) --
+    def shape(self, pts, fill, rim=True, halo=0., rim_color=None):
+        """halo 0..1: soft glow behind the object (main subject, planets, hot or glowing things)."""
+        if halo > 0:
+            self.img = _soft(self.img, lambda d, k: d.polygon([(x * k, y * k) for x, y in pts], fill=fill), 45, .55 * halo)
+            self.d = ImageDraw.Draw(self.img)
         P = _sc(pts)
-        if shadow:
-            self.d.polygon([(x + SHADOW[0] * S, y + SHADOW[1] * S) for x, y in P], fill=INK)
-        self.d.polygon(P, fill=fill)
-        if outline:
-            self.d.line(P + [P[0], P[1]], fill=outline_color, width=int(width * S), joint='curve')
+        if not rim:
+            self.d.polygon(P, fill=fill); return
+        xs = [p[0] for p in P]; ys = [p[1] for p in P]
+        x0, y0 = int(min(xs)) - 2, int(min(ys)) - 2; w, h = int(max(xs)) - x0 + 4, int(max(ys)) - y0 + 4
+        m = Image.new('L', (w, h), 0); ImageDraw.Draw(m).polygon([(x - x0, y - y0) for x, y in P], fill=255)
+        tile = Image.new('RGB', (w, h), rim_color or lighter(fill, .45)); td = ImageDraw.Draw(tile)
+        o = RIM * S * min(1., (max(xs) - min(xs)) / (300 * S) + .3)
+        td.polygon([(x - x0 + o * .7, y - y0 + o) for x, y in P], fill=fill)
+        self.img.paste(tile, (x0, y0), m)
 
     def detail(self, pts, fill):
         """Inner detail (craters, patches, stripes): flat, no outline, no shadow. Keep it to 1-2 tones per object."""
@@ -157,44 +174,36 @@ class Canvas:
     def ellipse(self, cx, cy, rx, ry, fill, **kw): self.shape(circle_pts(cx, cy, rx, ry=ry), fill, **kw)
     def blob(self, cx, cy, r, fill, seed=0, **kw): self.shape(blob_pts(cx, cy, r, seed), fill, **kw)
 
-    def rect(self, x0, y0, x1, y1, fill, radius=24, outline=True, shadow=True, width=OUTLINE):
+    def rect(self, x0, y0, x1, y1, fill, radius=24, rim=True):
         b = [v * S for v in (x0, y0, x1, y1)]; r = radius * S
-        if shadow: self.d.rounded_rectangle([b[0] + SHADOW[0] * S, b[1] + SHADOW[1] * S, b[2] + SHADOW[0] * S, b[3] + SHADOW[1] * S], r, fill=INK)
-        self.d.rounded_rectangle(b, r, fill=fill, outline=CREAM if outline else None, width=int(width * S) if outline else 0)
+        if rim: self.d.rounded_rectangle(b, r, fill=lighter(fill, .45)); b = [b[0] + RIM * S * .5, b[1] + RIM * S * .7, b[2], b[3]]
+        self.d.rounded_rectangle(b, r, fill=fill)
 
-    def line(self, pts, color=CREAM, width=10, shadow=True):
+    def line(self, pts, color=TEAL, width=10):
         P = _sc(pts)
-        if shadow: self.d.line([(x + SHADOW[0] * S * .6, y + SHADOW[1] * S * .6) for x, y in P], fill=INK, width=int(width * S), joint='curve')
         self.d.line(P, fill=color, width=int(width * S), joint='curve')
         for x, y in (P[0], P[-1]):
             r = width * S / 2; self.d.ellipse((x - r, y - r, x + r, y + r), fill=color)
 
-    def arrow(self, x0, y0, x1, y1, color=CREAM, width=12, head=40, progress=1.):
-        """Straight arrow; progress 0..1 grows it from the start (use ease_out)."""
+    def arrow(self, x0, y0, x1, y1, color=TEAL, width=12, head=40, progress=1.):
+        """Straight arrow with round caps; progress 0..1 grows it from the start (use ease_out)."""
         if progress <= 0: return
         x1, y1 = x0 + (x1 - x0) * progress, y0 + (y1 - y0) * progress
         a = math.atan2(y1 - y0, x1 - x0)
         hp = [(x1 - head * math.cos(a + s * .5), y1 - head * math.sin(a + s * .5)) for s in (1, -1)]
-        for col, off in ((INK, SHADOW[0] * .6), (color, 0)):
-            pts = [(x0 + off, y0 + off), (x1 + off, y1 + off)]
-            self.d.line(_sc(pts), fill=col, width=int(width * S))
-            for p in hp: self.d.line(_sc([(x1 + off, y1 + off), (p[0] + off, p[1] + off)]), fill=col, width=int(width * S))
-            for x, y in [pts[0], (x1 + off, y1 + off)] + [(p[0] + off, p[1] + off) for p in hp]:
-                r = width * S / 2; self.d.ellipse((x * S - r, y * S - r, x * S + r, y * S + r), fill=col)
+        self.line([(x0, y0), (x1, y1)], color, width)
+        for p in hp: self.line([(x1, y1), p], color, width)
 
     def glow(self, cx, cy, r, color=GOLD, strength=.8):
-        """The only soft element: light, heat, energy. Use for the phenomenon itself, not as decoration."""
-        g = Image.new('RGB', self.img.size, (0, 0, 0)); ImageDraw.Draw(g).ellipse(((cx - r) * S, (cy - r) * S, (cx + r) * S, (cy + r) * S), fill=color)
-        g = g.filter(ImageFilter.GaussianBlur(r * S * .45)).point(lambda v: int(v * strength))
-        self.img = ImageChops.add(self.img, g); self.d = ImageDraw.Draw(self.img)
+        """Soft light for the phenomenon itself (flash, heat, energy), beyond the object halos."""
+        self.img = _soft(self.img, lambda d, k: d.ellipse(((cx - r) * k, (cy - r) * k, (cx + r) * k, (cy + r) * k), fill=color), r * .45, strength)
+        self.d = ImageDraw.Draw(self.img)
 
     # -- text --
     def number(self, text, cx, cy, color=GOLD, size=150, scale=1.):
-        """The big number / key word of a scene: gold, cream outline, hard shadow. scale for a pop-in (pop(t))."""
+        """The big number / key word of a scene: gold, flat. scale for a pop-in (pop(t))."""
         if scale <= 0.01: return
-        f = font(size * scale); sw = int(8 * S * scale)
-        self.d.text(((cx + 9 * scale) * S, (cy + 10 * scale) * S), text, font=f, fill=INK, anchor='mm', stroke_width=sw, stroke_fill=INK)
-        self.d.text((cx * S, cy * S), text, font=f, fill=color, anchor='mm', stroke_width=sw, stroke_fill=CREAM if color != CREAM else BG)
+        self.d.text((cx * S, cy * S), text, font=font(size * scale), fill=color, anchor='mm', stroke_width=int(4 * S * scale), stroke_fill=BG)
 
     def label(self, text, cx, cy, size=44, color=CREAM, anchor='mm'):
         self.d.text((cx * S, cy * S), text, font=font(size), fill=color, anchor=anchor, stroke_width=int(5 * S), stroke_fill=BG)
@@ -208,12 +217,13 @@ class Canvas:
         mood: happy | wow | think | wink. look: pupil direction (-1..1, -1..1). t drives bob and blinking."""
         cy = cy + bob(t, 5)
         P = rotate(spark_pts(cx, cy, r), tilt + .05 * math.sin(t * 2.1), cx, cy)
-        self.d.polygon([(x * S + SHADOW[0] * S * .8, y * S + SHADOW[1] * S * .8) for x, y in P], fill=INK)
+        if r > 20:
+            self.img = _soft(self.img, lambda d, k: d.polygon([(x * k, y * k) for x, y in P], fill=GOLD), r * .35, .45)
+            self.d = ImageDraw.Draw(self.img)
         P2 = _sc(P); xs = [p[0] for p in P2]; ys = [p[1] for p in P2]
         x0, y0 = int(min(xs)), int(min(ys)); w, h = int(max(xs)) - x0 + 1, int(max(ys)) - y0 + 1
         m = Image.new('L', (w, h), 0); ImageDraw.Draw(m).polygon([(x - x0, y - y0) for x, y in P2], fill=255)
         self.img.paste(_gradient(w, h), (x0, y0), m)
-        self.d.line(P2 + [P2[0], P2[1]], fill=CREAM, width=int(6 * S), joint='curve')
         d = self.d; k = r * S
         blink = (t % 3.7) < .12
         for i, ex in enumerate((-.17, .17)):
@@ -253,8 +263,7 @@ def _pill(d, text, cx, cy, bg, fg, size):
     px, py = 34 * S, 18 * S
     x0, y0, x1, y1 = cx * S - tw / 2 - px, cy * S - th / 2 - py, cx * S + tw / 2 + px, cy * S + th / 2 + py
     rr = (y1 - y0) / 2
-    d.rounded_rectangle((x0 + 8 * S, y0 + 9 * S, x1 + 8 * S, y1 + 9 * S), radius=rr, fill=INK)
-    d.rounded_rectangle((x0, y0, x1, y1), radius=rr, fill=bg, outline=CREAM, width=int(6 * S))
+    d.rounded_rectangle((x0, y0, x1, y1), radius=rr, fill=bg)
     d.text((cx * S, cy * S), text, font=f, fill=fg, anchor='mm')
 
 
@@ -266,9 +275,9 @@ def end_card(t, seed=1):
     if s > .02: c.mascot(540, 820, 260 * s, t=t, mood='wink' if t > .9 else 'happy')
     for (x, y, r, col, dl) in ((790, 560, 46, GOLD, .25), (300, 1060, 36, TEAL, .4)):
         k = pop((t - dl) / .4)
-        if k > .02: c.shape(spark_pts(x, y, r * k), col, width=5)
+        if k > .02: c.shape(spark_pts(x, y, r * k), col, rim=False, halo=.6)
     k = ease_out((t - .35) / .4)
     if k > 0:
-        c.number('Daily Spark', 540, 1200 + 30 * (1 - k), CREAM, 110)
+        c.number('Daily Spark', 540, 1200 + 30 * (1 - k), WHITE, 110)
         c.label('One aha a day', 540, 1310 + 30 * (1 - k), 52, GOLD)
     return c.finish()

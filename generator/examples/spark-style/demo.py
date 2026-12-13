@@ -1,4 +1,4 @@
-"""Style demo for the Daily Spark "Sticker" look: 8 s scene + 2 s end card, no voice.
+"""Style demo for the Daily Spark "Neon-Flat" look: 8 s scene + 2 s end card, no voice.
   python generator/examples/spark-style/demo.py OUT_DIR   ->  OUT_DIR/demo.mp4 (+ frames)
 Shows every building block of generator/spark_style.py once: objects, arrow, big number, tag, Sparky, camera, glow, end card."""
 import sys, os, math, subprocess
@@ -11,13 +11,13 @@ OUT = sys.argv[1] if len(sys.argv) > 1 else '/tmp/spark-demo'
 
 
 def earth(c, x, y, r):
-    c.circle(x, y, r, BLUE)
+    c.circle(x, y, r, BLUE, halo=.6)
     for i, (dx, dy, rr) in enumerate([(-.3, -.35, .35), (.35, .2, .45), (-.45, .45, .22)]):
         c.detail(blob_pts(x + dx * r, y + dy * r, rr * r, i), GREEN)
 
 
 def moon(c, x, y, r):
-    c.circle(x, y, r, GREY)
+    c.circle(x, y, r, GREY, halo=.5)
     for dx, dy, rr in [(-.3, -.25, .22), (.35, .3, .16), (.1, -.55, .11)]:
         c.detail(circle_pts(x + dx * r, y + dy * r, rr * r, 36), darker(GREY, .2))
 
@@ -28,7 +28,7 @@ def frame(i):
     c = Canvas(seed=7)
     mx = 760 + 70 * ease((t - 2.2) / 2.5); my = 540 - 30 * ease((t - 2.2) / 2.5)
     # orbit trail of where the Moon used to be
-    if t > 2.2: c.line([(760, 540), (mx - 95, my + 10)], color=lighter(BG2, .2), width=6, shadow=False)
+    if t > 2.2: c.line([(760, 540), (mx - 95, my + 10)], color=lighter(BG2, .2), width=6)
     earth(c, 320, 760, 200 * pop(t / .5))
     moon(c, mx, my, 85 * pop((t - .3) / .5))
     c.arrow(560, 680, 820, 560, progress=ease_out((t - 2.6) / .8))
