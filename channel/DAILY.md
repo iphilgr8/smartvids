@@ -40,9 +40,9 @@ Produce it exactly as `generator/DAILY.md` step 3 says (setup, Lemo-Opuscar, voi
    ```sh
    python3 channel/upload.py --file $OUT/final.mp4 --title "<title> #Shorts" \
      --description "<hook>\n\n<fact>\n\nSources:\n<url 1>\n<url 2>\n\n<rubricName> · One aha a day.\n#Shorts #DidYouKnow #Science #DailySpark #<Rubric>" \
-     --tags "facts,did you know,science,<rubric>,<topic>" --lang en --srt $OUT/subtitles_en.srt
+     --tags "facts,did you know,science,<rubric>,<topic>" --lang en
    ```
-   Leave out `--srt` if the file does not exist. **Always private** (the default): never `--privacy public`, never `--publish-at`.
+   Subtitles are burned in, so no caption track is uploaded. **Always private** (the default): never `--privacy public`, never `--publish-at`.
 3. Update `$OUT/meta.json`: `"status": "uploaded"` (or `"ready"` without YouTube), `"durationSec"`, `"youtubeId"`, `"youtubeUrl"`, `"readyAt"`, and `"uploadError"` if the upload failed.
 
 ## 5. If it failed

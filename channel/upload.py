@@ -33,7 +33,7 @@ def token():
                  "- if invalid_grant: the consent screen may still be in Testing (tokens expire after 7 days)")
 
 
-def call(method, url, tok, data=None, headers=None, raw=False):
+def call(method, url, tok, data=None, headers=None, raw=False, fatal=True):
     h = {"Authorization": f"Bearer {tok}", **(headers or {})}
     if data is not None and not isinstance(data, bytes):
         data = json.dumps(data).encode(); h.setdefault("Content-Type", "application/json; charset=UTF-8")
@@ -45,7 +45,10 @@ def call(method, url, tok, data=None, headers=None, raw=False):
         except urllib.error.HTTPError as e:
             if e.code in (500, 502, 503, 504) and attempt < 4:
                 time.sleep(2 ** attempt * 3); continue
-            sys.exit(f"{method} {url.split('?')[0]} failed ({e.code}): {e.read().decode()[:500]}")
+            msg = f"{method} {url.split('?')[0]} failed ({e.code}): {e.read().decode()[:500]}"
+            if not fatal:
+                return {"error": msg}
+            sys.exit(msg)
         except (urllib.error.URLError, TimeoutError) as e:
             if attempt < 4:
                 time.sleep(2 ** attempt * 3); continue
@@ -63,14 +66,8 @@ def main():
     a = p.parse_args()
     tok = token()
 
-    if a.check:
-        r = call("GET", f"{API}/youtube/v3/channels?part=snippet,status&mine=true", tok)
-        items = r.get("items") or []
-        if not items:
-            sys.exit("token works, but this Google account has no YouTube channel yet")
-        c = items[0]
-        print(json.dumps({"channel": c["snippet"]["title"], "id": c["id"],
-                          "handle": c["snippet"].get("customUrl"), "status": c.get("status", {})}, ensure_ascii=False))
+    if a.check:  # the youtube.upload scope cannot read the channel, so only the token is checked
+        print(json.dumps({"token": "ok"}))
         return
 
     if not (a.file and a.title):
@@ -91,19 +88,21 @@ def main():
         video = call("PUT", session, tok, f.read(), {"Content-Type": "video/mp4"})
     vid = video["id"]
 
-    if a.srt:  # optional soft captions in addition to the burned-in ones
+    print(json.dumps({"id": vid, "url": f"https://youtube.com/shorts/{vid}",
+                      "privacy": video.get("status", {}).get("privacyStatus"),
+                      "uploadStatus": video.get("status", {}).get("uploadStatus")}))
+    sys.stdout.flush()
+
+    if a.srt:  # optional soft captions; needs the youtube.force-ssl scope, skipped otherwise
         boundary = "funke" + str(int(time.time()))
         body = (f"--{boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n"
                 + json.dumps({"snippet": {"videoId": vid, "language": a.lang, "name": "English"}})
                 + f"\r\n--{boundary}\r\nContent-Type: application/octet-stream\r\n\r\n").encode() \
                + open(a.srt, "rb").read() + f"\r\n--{boundary}--\r\n".encode()
-        call("POST", f"{API}/upload/youtube/v3/captions?uploadType=multipart&part=snippet", tok, body,
-             {"Content-Type": f"multipart/related; boundary={boundary}"})
-
-    print(json.dumps({"id": vid, "url": f"https://youtube.com/shorts/{vid}",
-                      "privacy": video.get("status", {}).get("privacyStatus"),
-                      "uploadStatus": video.get("status", {}).get("uploadStatus")}))
-
+        r = call("POST", f"{API}/upload/youtube/v3/captions?uploadType=multipart&part=snippet", tok, body,
+                 {"Content-Type": f"multipart/related; boundary={boundary}"}, fatal=False)
+        if "error" in r:
+            print(json.dumps({"captions": "skipped", "reason": r["error"][:200]}), file=sys.stderr)
 
 if __name__ == "__main__":
     main()
