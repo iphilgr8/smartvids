@@ -22,15 +22,15 @@ node channel/pick.mjs /tmp/shorts.json "$DATE" > /tmp/pick.json
 The weekday decides the rubric (Mon Space, Tue Body, Wed History Gossip, Thu Tech, Fri Psych, Sat Chemistry, Sun Nature, see `channel/rubrics.json`), the pick gives a topic and the house style. Inside that topic choose **one concrete, surprising, true fact** not in `recentTitles`, something a curious adult says "wow" to. Prefer a current hook (a discovery, an anniversary, the news) when one fits. Check it with WebSearch and keep two good https sources. Health facts only from solid sources.
 
 `mkdir -p $OUT` and write `$OUT/meta.json`:
-`{ "date", "status": "producing", "startedAt", "rubric", "rubricName", "topic", "style", "title": "<English, max 6 words>", "hook": "<first spoken sentence, English>", "fact": "<2-3 English sentences>", "sources": [{"title","url"}] }`
+`{ "date", "status": "producing", "startedAt", "rubric", "rubricName", "topic", "style": "spark-neon", "title": "<English, max 6 words>", "hook": "<first spoken sentence, English>", "fact": "<2-3 English sentences>", "sources": [{"title","url"}] }`
 
 ## 3. Make the Short
 
 Produce it exactly as `generator/DAILY.md` step 3 says (setup, Lemo-Opuscar, voice, burned-in subtitles, the phenomenon visible in the picture, 40 to 60 s, 1080×1920, under 19 MB, `poster.jpg`), project folder `/tmp/funke/DATE`, with these channel rules on top. **Language: English** for everything in the film and on YouTube (narration, on-screen text, subtitles, title, description), use the English voice and subtitles from step 3. Only the run's final summary is German.
 
-- **Style**: the pick's `style` (one of the two house styles), never another one. Colours: background `#0d1326` (whiteboard: white board, accents only), accents `#ff3d8b`, `#ffb02e`, `#20d6c7`, the rubric's `color` for the rubric badge. Font for all text: Space Grotesk (`npm pack @fontsource/space-grotesk`).
-- **Same frame every day**: a rubric badge (rounded pill, rubric colour, white text, e.g. "CHEMISTRY SATURDAY") at the top for the whole film, below the top 220 px of Shorts UI; subtitles as step 3 says; nothing important in the bottom 420 px or the right 140 px (Shorts buttons).
-- **Story**: the hook is spoken and shown in the first 2 seconds (a question or a startling image), then the mechanism shown visually step by step, then the payoff. End with a question to the viewers (shown and spoken), then a 2 s end card: the spark logo (`channel/brand/profile.svg`) with "Daily Spark" and "One aha a day".
+- **Style**: always the one house style **Neon-Flat** (`spark-neon`), exactly as `generator/SPARK_STYLE.md` says: draw every frame with `generator/spark_style.py` (Pillow), including the rubric badge (`finish(rubric=...)`), Sparky the mascot and the end card (`end_card`). This replaces the Lemo-Opuscar style choice in `generator/DAILY.md` step 3 (use the library only for timing, music and technique, never for the look). Colours and font come from `spark_style.py`; the rubric's `color` is the badge colour.
+- **Same frame every day**: the rubric badge (`finish(rubric=...)`, e.g. "CHEMISTRY SATURDAY") at the top for the whole film; subtitles as step 3 says; nothing important in the bottom 420 px or the right 140 px (Shorts buttons).
+- **Story**: the hook is spoken and shown in the first 2 seconds (a question or a startling image), then the mechanism shown visually step by step, then the payoff. End with a question to the viewers (shown and spoken), then the 2 s end card `end_card(t)` from `spark_style.py`. Sparky appears in the hook and with the closing question.
 - If `channel/rubrics.json` has a `rule` for the rubric, follow it.
 
 ## 4. Deliver
