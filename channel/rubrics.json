@@ -26,6 +26,13 @@
         "Scale of the universe",
         "Time and light in space",
         "Artemis and the Moon"
+      ],
+      "paperSearches": [
+        "new study astronomy",
+        "exoplanet discovery paper",
+        "James Webb telescope new finding",
+        "black hole new study",
+        "planetary science new study"
       ]
     },
     "2": {
@@ -42,6 +49,13 @@
         "Muscles and bones",
         "Heart and blood",
         "Digestion"
+      ],
+      "paperSearches": [
+        "new study human body",
+        "neuroscience brain new study",
+        "sleep research new study",
+        "immune system new study",
+        "nutrition metabolism new study"
       ]
     },
     "3": {
@@ -58,6 +72,13 @@
         "Accidental discoveries",
         "Medieval myths",
         "Strange rulers"
+      ],
+      "paperSearches": [
+        "archaeology new discovery study",
+        "ancient DNA study",
+        "historians discover",
+        "medieval new study",
+        "ancient Rome new study"
       ]
     },
     "4": {
@@ -74,6 +95,13 @@
         "Flight and transport",
         "Energy and batteries",
         "Encryption"
+      ],
+      "paperSearches": [
+        "new study engineering breakthrough",
+        "AI research paper new",
+        "battery energy new study",
+        "materials science new study",
+        "computer chip new research"
       ]
     },
     "5": {
@@ -90,6 +118,13 @@
         "Groups and peer pressure",
         "Optical illusions",
         "Happiness and motivation"
+      ],
+      "paperSearches": [
+        "psychology new study",
+        "cognitive bias study",
+        "behavioral science new study",
+        "memory research new study",
+        "social psychology new study"
       ]
     },
     "6": {
@@ -107,7 +142,14 @@
         "Acids and bases",
         "Glowing chemistry"
       ],
-      "rule": "The phenomenon must visibly happen on screen (colour change, flame, crystal growth), with before/after and a molecule view."
+      "rule": "The phenomenon must visibly happen on screen (colour change, flame, crystal growth), with before/after and a molecule view.",
+      "paperSearches": [
+        "chemistry new study",
+        "chemists discover",
+        "new material chemistry study",
+        "crystal chemistry new study",
+        "catalyst reaction new study"
+      ]
     },
     "0": {
       "id": "nature",
@@ -123,8 +165,60 @@
         "Animal intelligence",
         "Dinosaurs",
         "Oceans"
+      ],
+      "paperSearches": [
+        "animal behavior new study",
+        "biology new species discovered",
+        "marine biology new study",
+        "plant biology new study",
+        "paleontology dinosaur new study"
       ]
     }
   },
-  "review": "Every Short is uploaded private; Philipp posts or discards it."
+  "review": "Every Short is uploaded private; Philipp posts or discards it.",
+  "papers": {
+    "why": "Since 2026-12-14 (Philipp): the 3 proposals come from fresh scientific papers, not from the topic pool.",
+    "freshDays": 21,
+    "maxDays": 60,
+    "newsDomains": [
+      "eurekalert.org",
+      "sciencedaily.com",
+      "phys.org",
+      "medicalxpress.com",
+      "techxplore.com",
+      "sciencealert.com",
+      "livescience.com",
+      "space.com",
+      "nature.com",
+      "science.org",
+      "nasa.gov",
+      "esa.int"
+    ],
+    "paperDomains": [
+      "doi.org",
+      "nature.com",
+      "science.org",
+      "cell.com",
+      "pnas.org",
+      "arxiv.org",
+      "biorxiv.org",
+      "medrxiv.org",
+      "journals.plos.org",
+      "iopscience.iop.org",
+      "academic.oup.com",
+      "onlinelibrary.wiley.com",
+      "sciencedirect.com",
+      "link.springer.com",
+      "jamanetwork.com",
+      "thelancet.com",
+      "bmj.com",
+      "psycnet.apa.org",
+      "journals.sagepub.com",
+      "pubs.acs.org",
+      "pubs.rsc.org",
+      "frontiersin.org",
+      "mdpi.com"
+    ],
+    "note": "newsDomains tested with WebSearch 2026-12-14; arstechnica.com / theconversation.com / newscientist.com made the search fail (HTTP 400). phys.org pages often can't be fetched: read the same story on sciencedaily.com, eurekalert.org or medicalxpress.com."
+  }
 }
