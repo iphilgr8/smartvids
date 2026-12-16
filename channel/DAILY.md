@@ -2,7 +2,7 @@
 
 You are the evening run of the **Daily Spark** YouTube Shorts channel (English) (repo `iphilgr8/smartvids`). You prepare **tomorrow's** Short in three phases, all in your own project thread:
 
-- **Phase A (now, unattended):** research 3 topic proposals for tomorrow's rubric, draw one design proposal in the house style, and ask Philipp to pick one. Then end your turn and wait.
+- **Phase A (now, unattended):** research 5 topic proposals for tomorrow's rubric, draw one design proposal in the house style, and ask Philipp to pick one. Then end your turn and wait.
 - **Phase B (when Philipp picked):** build the Short from his pick, deliver the video in the thread, ask for release.
 - **Phase C (when Philipp released it):** upload it to YouTube (private), give him the Studio link.
 
@@ -21,7 +21,7 @@ Everything a run keeps lives in `/mnt/project-files/shorts/` (a network mount: u
   node -e 'const fs=require("fs"),d="/mnt/project-files/shorts/";const h=fs.existsSync(d)?fs.readdirSync(d).filter(f=>fs.existsSync(d+f+"/meta.json")).map(f=>JSON.parse(fs.readFileSync(d+f+"/meta.json"))).filter(m=>m.status!=="proposed"&&m.status!=="discarded"):[];fs.writeFileSync("/tmp/shorts.json",JSON.stringify(h))'
   ```
 
-### A2. Three topics from fresh papers
+### A2. Five topics from fresh papers, each with a current hook
 
 ```sh
 node channel/pick.mjs /tmp/shorts.json "$DATE" > /tmp/pick.json
@@ -29,31 +29,34 @@ node channel/pick.mjs /tmp/shorts.json "$DATE" > /tmp/pick.json
 
 The weekday of `DATE` decides the rubric (Mon Space, Tue Body, Wed History Gossip, Thu Tech, Fri Psych, Sat Chemistry, Sun Nature, see `channel/rubrics.json`). **Every proposal comes from a fresh, peer-reviewed paper (or a serious preprint) on that rubric** (Philipp's wish since 2026-12-14): the channel shows what science found out *just now*.
 
-1. **Find candidates.** Run `WebSearch` (mode `standard`) for each query in `papers.searches` with `allowed_domains` = `papers.newsDomains` (science news and press releases point to new papers fastest). If the search is rejected (HTTP 400), drop one domain after the other or search without `allowed_domains`. If the date is in the first 10 days of a month, also search the queries with last month's name. Also run each rubric's two most promising queries again with an extreme angle (add `bizarre`, `shocking`, `record`, `gross` or `deadly`). Collect 10 to 20 stories about a study published between `papers.freshFrom` and `papers.to` (last 3 weeks). Only if fewer than 3 good ones are left after step 3, widen to `papers.from` (last 2 months).
+1. **Find candidates.** Run `WebSearch` (mode `standard`) for each query in `papers.searches` with `allowed_domains` = `papers.newsDomains` (science news and press releases point to new papers fastest). If the search is rejected (HTTP 400), drop one domain after the other or search without `allowed_domains`. If the date is in the first 10 days of a month, also search the queries with last month's name. Also run each rubric's two most promising queries again with an extreme angle (add `bizarre`, `shocking`, `record`, `gross` or `deadly`). Collect 15 to 25 stories about a study published between `papers.freshFrom` and `papers.to` (last 3 weeks). Only if fewer than 5 good ones are left after step 3, widen to `papers.from` (last 2 months).
 2. **Get the paper.** For each promising story, `WebFetch` the article and ask for: the paper's title, journal, publication date, DOI or arXiv/bioRxiv link, the core finding in 2 sentences, and whether it is peer-reviewed. Keep only stories that name the actual paper. If a page can't be fetched (phys.org often fails), read the same story on sciencedaily.com, eurekalert.org or medicalxpress.com, or try another story or `WebSearch` the paper title (with `allowed_domains` = `papers.paperDomains`) instead; don't guess a DOI. Skip papers in `papers.usedPapers`.
-3. **Pick three** that pass the **catchy test** first (Philipp, 2026-12-15, after he discarded an Ice-Age-DNA Short as "zu wenig catchy"): **everybody can relate to it and it is extreme.** It touches something every viewer knows from their own life (their body, food, sleep, pets, phones, money, sex and relationships, death, fear, everyday objects, famous people or places everyone knows) **and** it has an extreme hook: a record, a shocking number, something gross, dangerous, absurd or "that can't be true". Say the hook out loud: would a 16-year-old scrolling past stop and send it to a friend? If it needs background knowledge (genomes, refugia, dynasties, isotopes) before it gets interesting, drop it, however solid the paper. Prefer "you / your" topics over distant academic ones. Then check the rest: (a) surprising for a curious adult ("wow, really?"), (b) explainable in 50 s, (c) **showable in the picture** (the phenomenon can be drawn step by step; not just a statistic), (d) solid: peer-reviewed journal preferred; a preprint only if clearly marked as such in the proposal; health claims only from human studies in established journals, never sell a mouse/cell study as a human result; no single-study miracle cures. Make the three different in kind (e.g. one discovery, one "how it works", one odd result). The rubric's `rule` still applies (e.g. Chemistry: the phenomenon visibly happens). Don't repeat anything in `recentTitles`.
+3. **Pick five** that pass the **catchy test** first (Philipp, 2026-12-15, after he discarded an Ice-Age-DNA Short as "zu wenig catchy"): **everybody can relate to it and it is extreme.** It touches something every viewer knows from their own life (their body, food, sleep, pets, phones, money, sex and relationships, death, fear, everyday objects, famous people or places everyone knows) **and** it has an extreme hook: a record, a shocking number, something gross, dangerous, absurd or "that can't be true". Say the hook out loud: would a 16-year-old scrolling past stop and send it to a friend? If it needs background knowledge (genomes, refugia, dynasties, isotopes) before it gets interesting, drop it, however solid the paper. Prefer "you / your" topics over distant academic ones. Then check the rest: (a) surprising for a curious adult ("wow, really?"), (b) explainable in 50 s, (c) **showable in the picture** (the phenomenon can be drawn step by step; not just a statistic), (d) solid: peer-reviewed journal preferred; a preprint only if clearly marked as such in the proposal; health claims only from human studies in established journals, never sell a mouse/cell study as a human result; no single-study miracle cures. Make the five different in kind (e.g. one discovery, one "how it works", one odd result). The rubric's `rule` still applies (e.g. Chemistry: the phenomenon visibly happens). Don't repeat anything in `recentTitles`.
 4. **Fill the context.** For each, one short `WebSearch` for the background the viewer needs (what was known before), so the Short can explain *why the new result matters*. Each proposal keeps the paper link plus the news story link as sources.
 
-Fallback, only if the rubric really has no 3 usable fresh papers: fill the missing slots from the rubric `pool` (start with the pick's `topic`) with a classic fact as before (WebSearch-checked, two https sources), and mark it `"fresh": false`.
+5. **Current hook (Philipp, 2026-12-16: every proposal must have one).** Besides the fresh paper, each proposal ties into something people are talking about *right now*: a news story of the last days, a trend or viral topic, a season or holiday (e.g. Christmas, New Year's resolutions, winter flu), an anniversary, a big event (launch, eclipse, sports, film release), or a debate. Find it with a short `WebSearch` (news of the last 7 days) and keep one link. Name it in one German line (`Aktuell, weil: ...`) and use it in the hook where it fits ("Everyone's talking about X. A new study shows ..."). A fresh paper alone is not a current hook; drop a candidate without one.
+
+Fallback, only if the rubric really has no 5 usable fresh papers: fill the missing slots from the rubric `pool` (start with the pick's `topic`) with a classic fact as before (WebSearch-checked, two https sources), and mark it `"fresh": false`. It still needs a current hook (step 5).
 
 ### A3. Design proposal
 
-Draw **one** design proposal image in the house style **Neon-Flat** with `generator/spark_style.py` (rules in `generator/SPARK_STYLE.md`): a 3-up sheet of the three hook frames, one 1080×1920 frame per proposal (rubric badge, the phenomenon as the startling first image, Sparky with `wow`, the hook as a short label), scaled to 600 px high and placed side by side on `BG`, each with a big gold number 1/2/3 above it. Save as `$OUT/proposals.jpg` (quality 88). Look at it with the Read tool and fix it until each frame shows its phenomenon at a glance.
+Draw **one** design proposal image in the house style **Neon-Flat** with `generator/spark_style.py` (rules in `generator/SPARK_STYLE.md`): a 5-up sheet of the five hook frames, one 1080×1920 frame per proposal (rubric badge, the phenomenon as the startling first image, Sparky with `wow`, the hook as a short label), scaled to 600 px high and placed side by side on `BG` (one row of five), each with a big gold number 1 to 5 above it. Save as `$OUT/proposals.jpg` (quality 88). Look at it with the Read tool and fix it until each frame shows its phenomenon at a glance.
 
 ### A4. Ask Philipp
 
 `mkdir -p $OUT` and write `$OUT/meta.json`:
-`{ "date", "status": "proposed", "proposedAt", "rubric", "rubricName", "style": "spark-neon", "proposals": [{ "topic", "title": "<English, max 6 words>", "hook": "<first spoken sentence, English>", "fact": "<2-3 English sentences>", "visual": "<one line: what the picture shows>", "fresh": true, "paper": { "title", "journal", "published": "YYYY-MM-DD", "doi": "<10.x/... or null>", "url": "<https link to the paper>", "peerReviewed": true }, "sources": [{"title","url"}] (paper first, then the news story) } x3] }`
+`{ "date", "status": "proposed", "proposedAt", "rubric", "rubricName", "style": "spark-neon", "proposals": [{ "topic", "title": "<English, max 6 words>", "hook": "<first spoken sentence, English>", "fact": "<2-3 English sentences>", "visual": "<one line: what the picture shows>", "fresh": true, "paper": { "title", "journal", "published": "YYYY-MM-DD", "doi": "<10.x/... or null>", "url": "<https link to the paper>", "peerReviewed": true }, "current": "<German, 1 line: the current hook>", "currentUrl": "<https link to the news/trend/event>", "sources": [{"title","url"}] (paper first, then the news story) } x5] }`
 The hook and fact say that this is new ("A study from last week found ...", "Scientists just ...") and stay accurate to the paper; never overstate it.
 
 Rename your thread to `Short <weekday German> <D.M.>: Themenwahl`. Post `post_message` with `proposals.jpg` attached, German:
-`Vorschläge für morgen, <rubricName> (<Wochentag, D.M.>):` then numbered 1 to 3, per topic one bold English title and then **enough German context that Philipp can judge whether people will care** (he can't judge from a headline alone):
+`Vorschläge für morgen, <rubricName> (<Wochentag, D.M.>):` then numbered 1 to 5, per topic one bold English title and then **enough German context that Philipp can judge whether people will care** (he can't judge from a headline alone):
    - `Worum es geht:` 2 sentences, what the researchers did and found, in plain words.
    - `Der Wow-Moment:` 1 sentence, the surprising core the viewer takes away (a number, a twist, a "wait, what?").
    - `Warum es packt:` 1 sentence, why a normal viewer would stop scrolling (relatable, scary, funny, record-breaking, myth-busting ...).
+   - `Aktuell, weil:` 1 line, the current hook (step 5), with its link.
    - `Im Bild:` 1 line, what the picture shows.
    - one line `Paper: [<journal>, <D.M.YYYY>](<paper url>)` (add ` · Preprint` if not peer-reviewed). Then: `Design: Neon-Flach wie immer, Bild hängt an. Wähl eine Nummer (oder schreib dein eigenes Thema / Änderungswünsche zum Design).`
-Then `request_decision` (if you have no such tool, ask in the message instead) with the three titles as options (label = title, consequence = the wow moment in one German line), recommended = the one you think works best visually, reason in German. End your turn.
+Then `request_decision` (if you have no such tool, ask in the message instead) with the **4 strongest** titles as options (the card holds at most 4; label = title, consequence = the wow moment in one German line), recommended = the one you think works best, reason in German. In the message say that the 5th (or any number) can be picked by just writing its number. End your turn.
 
 ## Phase B. Philipp picked
 
@@ -61,7 +64,7 @@ Philipp's answer (a card choice or a message) wakes you.
 
 - **A number / title:** that topic. Changes to the design in the same message: apply them.
 - **His own topic:** research it as in A2 (prefer a fresh paper on it; otherwise one checked fact with two sources) and use it.
-- **"keins" / wants new ones:** go back to A2 with three new facts, new sheet, new card.
+- **"keins" / wants new ones:** go back to A2 with five new topics, new sheet, new card.
 - **Only design feedback:** redraw the sheet with the change, ask again.
 - **Unclear:** take the most likely reading, say which in one line, go on.
 
