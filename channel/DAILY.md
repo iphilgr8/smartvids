@@ -52,7 +52,7 @@ Rename your thread to `Short <weekday German> <D.M.>: Themenwahl`. Post `post_me
    - `Der Wow-Moment:` 1 sentence, the surprising core the viewer takes away (a number, a twist, a "wait, what?").
    - `Warum es packt:` 1 sentence, why a normal viewer would stop scrolling (relatable, scary, funny, record-breaking, myth-busting ...).
    - `Im Bild:` 1 line, what the picture shows.
-   - and and one line `Paper: [<journal>, <D.M.YYYY>](<paper url>)` (add ` · Preprint` if not peer-reviewed). Then: `Design: Neon-Flach wie immer, Bild hängt an. Wähl eine Nummer (oder schreib dein eigenes Thema / Änderungswünsche zum Design).`
+   - one line `Paper: [<journal>, <D.M.YYYY>](<paper url>)` (add ` · Preprint` if not peer-reviewed). Then: `Design: Neon-Flach wie immer, Bild hängt an. Wähl eine Nummer (oder schreib dein eigenes Thema / Änderungswünsche zum Design).`
 Then `request_decision` (if you have no such tool, ask in the message instead) with the three titles as options (label = title, consequence = the wow moment in one German line), recommended = the one you think works best visually, reason in German. End your turn.
 
 ## Phase B. Philipp picked
