@@ -19,9 +19,11 @@ command -v yt-dlp >/dev/null 2>&1 || pip install -q --user yt-dlp >/dev/null 2>&
 export PATH="$HOME/.local/bin:$PATH"
 # Pure-Python engine: don't download the prebuilt Rust binary.
 export LAST30DAYS_ENGINE=python
+# The default android client gets "format not available" from cloud IPs; android_vr works without cookies.
+export LAST30DAYS_YT_PLAYER_CLIENT="${LAST30DAYS_YT_PLAYER_CLIENT:-android_vr}"
 
 # Audience subreddits (Philipp, 2026-12-16: PH 21.6 %, US, UK, India, MY, AU, ZA, CA, ID, NZ).
-SUBS="${TREND_SUBS:-Philippines,AskPH,CasualPH,malaysia,singapore,india,unitedkingdom,australia,AskReddit,science,todayilearned}"
+SUBS="${TREND_SUBS:-Philippines,AskPH,science,todayilearned,AskReddit}"
 
 exec "$PY" -I "$SKILL/scripts/last30days.py" "$1" \
   --research-only --quick --auto-resolve --no-browser-cookies \
