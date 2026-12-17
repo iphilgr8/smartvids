@@ -177,7 +177,7 @@
   },
   "review": "Every Short is uploaded private; Philipp posts or discards it.",
   "papers": {
-    "why": "Since 2026-12-14 (Philipp): the 3 proposals come from fresh scientific papers, not from the topic pool.",
+    "why": "Since 2026-12-14 (Philipp): proposals come from real studies, not the topic pool. Since 2026-12-17: prefer landmark studies with the most attention (viral, widely covered) from the last ~5 years, need not be brand-new.",
     "freshDays": 21,
     "maxDays": 60,
     "newsDomains": [
@@ -219,6 +219,7 @@
       "frontiersin.org",
       "mdpi.com"
     ],
-    "note": "newsDomains tested with WebSearch 2026-12-14; arstechnica.com / theconversation.com / newscientist.com made the search fail (HTTP 400). phys.org pages often can't be fetched: read the same story on sciencedaily.com, eurekalert.org or medicalxpress.com."
+    "note": "newsDomains tested with WebSearch 2026-12-14; arstechnica.com / theconversation.com / newscientist.com made the search fail (HTTP 400). phys.org pages often can't be fetched: read the same story on sciencedaily.com, eurekalert.org or medicalxpress.com.",
+    "landmarkYears": 5
   }
 }

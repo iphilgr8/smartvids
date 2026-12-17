@@ -22,6 +22,10 @@ const month = new Date(date + "T12:00:00Z").toLocaleDateString("en-US", { month:
 const papers = { to: minus(1), freshFrom: minus(P.freshDays + 1), from: minus(P.maxDays + 1),
   searches: (day.paperSearches || [day.name]).map((q) => `${q} ${month}`),
   newsDomains: P.newsDomains, paperDomains: P.paperDomains,
-  usedPapers: history.filter((h) => h.paper).map((h) => h.paper.doi || h.paper.url) };
+  usedPapers: history.filter((h) => h.paper).map((h) => h.paper.doi || h.paper.url),
+  // Since 2026-12-17 (Philipp): landmark studies that got the most attention, need not be brand-new.
+  landmarkFrom: minus((P.landmarkYears || 5) * 365),
+  landmarkSearches: (day.paperSearches || [day.name]).map((q) => q.replace(/\b(new )?(study|studies|research|paper)\b/gi, "").replace(/\s+/g, " ").trim())
+    .flatMap((q) => [`${q} landmark study viral`, `most talked about ${q} study`]) };
 console.log(JSON.stringify({ date, weekday, rubric: day.id, rubricName: day.name, color: day.color, style: day.style,
   rule: day.rule || null, topic, recentTitles: mine.slice(0, 30).map((h) => h.title), papers }, null, 1));
