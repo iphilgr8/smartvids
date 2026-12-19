@@ -1,81 +1,85 @@
-# Daily Spark Shorts: the evening run
+# Daily Spark Shorts: the daily batch run (4 to 5 Shorts)
 
-You are the evening run of the **Daily Spark** YouTube Shorts channel (English) (repo `iphilgr8/smartvids`). You prepare **tomorrow's** Short in three phases, all in your own project thread:
+You are the daily run of the **Daily Spark** YouTube Shorts channel (English) (repo `iphilgr8/smartvids`). **Since 2026-12-19 Philipp posts 4 to 5 Shorts per day** (`batch` in `channel/rubrics.json`). You prepare **tomorrow's batch** in three phases, all in your own project thread:
 
-- **Phase A (now, unattended):** research 5 topic proposals for tomorrow's rubric, draw one design proposal in the house style, and ask Philipp to pick one. Then end your turn and wait.
-- **Phase B (when Philipp picked):** build the Short from his pick, deliver the video in the thread, ask for release.
-- **Phase C (when Philipp released it):** upload it to YouTube (private), give him the Studio link.
+- **Phase A (now, unattended):** research **8 topic proposals** for tomorrow (5 on the weekday rubric, 3 mind/thinking-style topics), draw one design sheet in the house style, recommend a set of 5 and ask Philipp to pick. Then end your turn and wait.
+- **Phase B (when Philipp picked):** build all picked Shorts (usually 5, at least 4), deliver them together in the thread, ask for release.
+- **Phase C (when Philipp released them):** upload each released Short to YouTube (private), give him the Studio links.
 
-Philipp reviews everything himself. **Never build before he picked, never upload before he released it, never anything public.** Between the phases you only wait: end your turn, his answer wakes you. Do not ask anything else; decide everything else yourself. Talk to Philipp in German, short; everything in the film and on YouTube is English.
+Philipp reviews everything himself. **Never build before he picked, never upload a Short before he released it, never anything public.** Between the phases you only wait: end your turn, his answer wakes you. Do not ask anything else; decide everything else yourself. Talk to Philipp in German, short; everything in the films and on YouTube is English. Keep it lean: one proposal message, one delivery message, one upload message per day, not one per video.
 
-Everything a run keeps lives in `/mnt/project-files/shorts/` (a network mount: use the trailing slash, never search the whole of `/mnt/project-files`). One folder per day: `/mnt/project-files/shorts/DATE/` with `proposals.jpg`, `final.mp4`, `poster.jpg`, `subtitles_en.srt` and `meta.json`. `meta.json` `status` moves: `proposed` → `producing` → `review` → `uploaded` (or `ready` without YouTube, `discarded`, `failed`).
+Everything a run keeps lives in `/mnt/project-files/shorts/` (a network mount: use the trailing slash, never search the whole of `/mnt/project-files`). One folder per day, `OUT=/mnt/project-files/shorts/DATE/`, with `proposals.jpg` and `meta.json`, and one subfolder per Short, `$OUT/<n>-<slug>/` (n = 1..5 in posting order, slug = 1 to 3 lowercase words, e.g. `1-no-minds-eye`) with `final.mp4`, `poster.jpg`, `subtitles_en.srt`. `meta.json` `status` (day) moves: `proposed` → `producing` → `review` → `done` (or `failed`); each entry in `videos` has its own `status`: `producing` → `review` → `uploaded` (or `ready` without YouTube, `discarded`, `failed`).
 
 ## Phase A. Proposals
 
 ### A1. Is there work?
 
-- `DATE=$(TZ=Europe/Vienna date -d tomorrow +%F)` (the day the Short is for; a run fired by hand after midnight and before 12:00 Vienna takes today instead); `OUT=/mnt/project-files/shorts/$DATE/`.
+- `DATE=$(TZ=Europe/Vienna date -d tomorrow +%F)` (the day the batch is for; a run fired by hand after midnight and before 12:00 Vienna takes today instead); `OUT=/mnt/project-files/shorts/$DATE/`.
 - If `$OUT/meta.json` exists with any status other than `failed`, stop with a one-line German note: tomorrow is already planned.
-- History for the pick:
+- History for the pick (one entry per built Short; old single-Short days and new batch days):
   ```sh
-  node -e 'const fs=require("fs"),d="/mnt/project-files/shorts/";const h=fs.existsSync(d)?fs.readdirSync(d).filter(f=>fs.existsSync(d+f+"/meta.json")).map(f=>JSON.parse(fs.readFileSync(d+f+"/meta.json"))).filter(m=>m.status!=="proposed"&&m.status!=="discarded"):[];fs.writeFileSync("/tmp/shorts.json",JSON.stringify(h))'
+  node -e 'const fs=require("fs"),d="/mnt/project-files/shorts/";const h=[];if(fs.existsSync(d))for(const f of fs.readdirSync(d)){const p=d+f+"/meta.json";if(!fs.existsSync(p))continue;let m;try{m=JSON.parse(fs.readFileSync(p))}catch{continue}if(Array.isArray(m.videos))for(const v of m.videos){if(v.status!=="discarded")h.push({date:m.date,rubric:v.rubric||m.rubric,...v})}else if(m.status!=="proposed"&&m.status!=="discarded")h.push(m)}fs.writeFileSync("/tmp/shorts.json",JSON.stringify(h))'
   ```
 
-### A2. Five topics from big, much-talked-about studies, each with a current hook
+### A2. Eight topics from big, much-talked-about studies, each with a current hook
 
 ```sh
 node channel/pick.mjs /tmp/shorts.json "$DATE" > /tmp/pick.json
 ```
 
-The weekday of `DATE` decides the rubric (Mon Space, Tue Body, Wed History Gossip, Thu Tech, Fri Psych, Sat Chemistry, Sun Nature, see `channel/rubrics.json`). **Every proposal comes from a real, peer-reviewed study on that rubric** (Philipp since 2026-12-14). **Since 2026-12-17 Philipp wants the studies that got the most attention overall because they were groundbreaking**: landmark results that went viral, made headlines worldwide, changed what people believe, or are still quoted everywhere. They **need not be brand-new, but must be relevant today** (still talked about, still true, connects to now). Attention beats freshness: a famous breakthrough from the last ~5 years (`papers.landmarkFrom`) beats a fresh but obscure paper. A fresh paper is still great if it is itself making big waves right now.
+The weekday of `DATE` decides the rubric for 5 of the 8 proposals (Mon Space, Tue Body, Wed History Gossip, Thu Tech, Fri Psych, Sat Chemistry, Sun Nature, see `channel/rubrics.json`). The other 3 are **mind topics** (step 6). **Every proposal comes from a real, peer-reviewed study** (Philipp since 2026-12-14). **Since 2026-12-17 Philipp wants the studies that got the most attention overall because they were groundbreaking**: landmark results that went viral, made headlines worldwide, changed what people believe, or are still quoted everywhere. They **need not be brand-new, but must be relevant today** (still talked about, still true, connects to now). Attention beats freshness: a famous breakthrough from the last ~5 years (`papers.landmarkFrom`) beats a fresh but obscure paper. A fresh paper is still great if it is itself making big waves right now.
 
 **Audience (Philipp, 2026-12-16, YouTube views of the last 90 days):** Philippines 21.6 %, USA 8.7 %, UK 7.7 %, India 4.4 %, Malaysia 3.7 %, Australia 3.4 %, South Africa 2.6 %, Canada 2.1 %, Indonesia 1.6 %, New Zealand 1.5 %. So favor topics and hooks that matter in the Philippines / Southeast Asia and the English-speaking world (heat, typhoons, rice, sleep, phones, family, money, jobs, health, faith, basketball, K-drama, ...), use plain global English, and avoid references only Europeans or only Americans get (no German/EU-only news, no US-only politics, no imperial-only units: give metric too). A study from or about Southeast Asia is a plus.
 
 1. **Find candidates.** First run `WebSearch` (mode `standard`) for each query in `papers.landmarkSearches` (no `allowed_domains`) plus 2 own searches like `most viral <rubric> studies of all time`, `<rubric> study that shocked the world`, `<rubric> breakthrough 2025` / `2026`: collect the studies that got the most coverage. Signs of big attention: covered by many big outlets (BBC, CNN, Guardian, NYT, Reuters, Rappler/Inquirer, ...), a Wikipedia mention, high Altmetric, "viral" or "most read" lists, still quoted today. Then, for fresh studies that are big right now, run each query in `papers.searches` with `allowed_domains` = `papers.newsDomains` (science news and press releases point to new papers fastest). If the search is rejected (HTTP 400), drop one domain after the other or search without `allowed_domains`. If the date is in the first 10 days of a month, also search the queries with last month's name. Also run each rubric's two most promising queries again with an extreme angle (add `bizarre`, `shocking`, `record`, `gross` or `deadly`). Collect 15 to 25 candidate studies, landmark ones from `papers.landmarkFrom` on and fresh ones from `papers.freshFrom` on; a fresh one only counts if it already got wide coverage. Older classics (before `landmarkFrom`) only if they are world-famous and newly relevant.
 2. **Get the paper.** For each promising story, `WebFetch` the article and ask for: the paper's title, journal, publication date, DOI or arXiv/bioRxiv link, the core finding in 2 sentences, and whether it is peer-reviewed. Keep only stories that name the actual paper. If a page can't be fetched (phys.org often fails), read the same story on sciencedaily.com, eurekalert.org or medicalxpress.com, or try another story or `WebSearch` the paper title (with `allowed_domains` = `papers.paperDomains`) instead; don't guess a DOI. Skip papers in `papers.usedPapers`.
-3. **Pick five**, ranked by how much attention the study got (and could get with this audience), that pass the **catchy test** first (Philipp, 2026-12-15, after he discarded an Ice-Age-DNA Short as "zu wenig catchy"): **everybody can relate to it and it is extreme.** It touches something every viewer knows from their own life (their body, food, sleep, pets, phones, money, sex and relationships, death, fear, everyday objects, famous people or places everyone knows) **and** it has an extreme hook: a record, a shocking number, something gross, dangerous, absurd or "that can't be true". Say the hook out loud: would a 16-year-old scrolling past stop and send it to a friend? If it needs background knowledge (genomes, refugia, dynasties, isotopes) before it gets interesting, drop it, however solid the paper. Prefer "you / your" topics over distant academic ones. **Minds and thinking styles (Philipp, 2026-12-18):** the Psych Short "No Voice in Their Head" (some people have no inner voice) resonated extremely well, so favor topics on how differently people think and perceive (inner voice, mind's eye / aphantasia, memory, faces, music, dreams, culture and perception), backed by big, widely covered studies. The best ones let the viewer test themselves ("Close your eyes and picture an apple: what do you see?"). On Fridays (Psych) such a topic should be among the five whenever there is a good study; on other days use it where the rubric fits (e.g. Body: brain and senses). Then check the rest: (a) surprising for a curious adult ("wow, really?"), (b) explainable in 50 s, (c) **showable in the picture** (the phenomenon can be drawn step by step; not just a statistic), (d) solid: peer-reviewed journal preferred; a preprint only if clearly marked as such in the proposal; health claims only from human studies in established journals, never sell a mouse/cell study as a human result; no single-study miracle cures. Make the five different in kind (e.g. one discovery, one "how it works", one odd result). Check the audience rule above: would a viewer in Manila, London or Mumbai care? The rubric's `rule` still applies (e.g. Chemistry: the phenomenon visibly happens). Don't repeat anything in `recentTitles`.
-4. **Fill the context.** For each, one short `WebSearch` for the background the viewer needs (what was known before) and for how big the echo was (one line: where it was covered / how viral), so the Short can explain *why the result matters*. Each proposal keeps the paper link plus the news story link as sources.
+3. **Pick five rubric topics**, ranked by how much attention the study got (and could get with this audience), that pass the **catchy test** first (Philipp, 2026-12-15, after he discarded an Ice-Age-DNA Short as "zu wenig catchy"): **everybody can relate to it and it is extreme.** It touches something every viewer knows from their own life (their body, food, sleep, pets, phones, money, sex and relationships, death, fear, everyday objects, famous people or places everyone knows) **and** it has an extreme hook: a record, a shocking number, something gross, dangerous, absurd or "that can't be true". Say the hook out loud: would a 16-year-old scrolling past stop and send it to a friend? If it needs background knowledge (genomes, refugia, dynasties, isotopes) before it gets interesting, drop it, however solid the paper. Prefer "you / your" topics over distant academic ones. **Minds and thinking styles (Philipp, 2026-12-18):** the Psych Short "No Voice in Their Head" (some people have no inner voice) resonated extremely well, so favor topics on how differently people think and perceive (inner voice, mind's eye / aphantasia, memory, faces, music, dreams, culture and perception), backed by big, widely covered studies. The best ones let the viewer test themselves ("Close your eyes and picture an apple: what do you see?"). The three mind slots come from step 6; on Psych Friday the rubric topics may be mind topics too. Then check the rest: (a) surprising for a curious adult ("wow, really?"), (b) explainable in 50 s, (c) **showable in the picture** (the phenomenon can be drawn step by step; not just a statistic), (d) solid: peer-reviewed journal preferred; a preprint only if clearly marked as such in the proposal; health claims only from human studies in established journals, never sell a mouse/cell study as a human result; no single-study miracle cures. Make all eight proposals different in kind (e.g. one discovery, one "how it works", one odd result). Check the audience rule above: would a viewer in Manila, London or Mumbai care? The rubric's `rule` still applies (e.g. Chemistry: the phenomenon visibly happens). Don't repeat anything in `recentTitles` or `mind.recentTitles` / `mind.used`.
+4. **Fill the context.** For each of the eight, one short `WebSearch` for the background the viewer needs (what was known before) and for how big the echo was (one line: where it was covered / how viral), so the Short can explain *why the result matters*. Each proposal keeps the paper link plus the news story link as sources.
 
 5. **Current hook (Philipp, 2026-12-16: every proposal must have one).** Besides the study, each proposal ties into something people are talking about *right now*: a news story of the last days, a trend or viral topic, a season or holiday (e.g. Christmas, New Year's resolutions, winter flu), an anniversary, a big event (launch, eclipse, sports, film release), or a debate. Prefer hooks that are big in the Philippines / Southeast Asia or worldwide over Europe-only ones. Find it with a short `WebSearch` (news of the last 7 days) and keep one link. Name it in one German line (`Aktuell, weil: ...`) and use it in the hook where it fits ("Everyone's talking about X. A new study shows ..."). A study alone is not a current hook; drop a candidate without one. For an older landmark study the hook is what makes it relevant *now*.
 
+6. **Three mind topics (Philipp, 2026-12-18/19).** Mind and thinking-style Shorts work best on the channel ("No Voice in Their Head" resonated extremely well; he liked all ten mind topics), so every day gets 3 of them besides the rubric, whatever the weekday. Start with `mind.backlog` in `/tmp/pick.json` (already checked topics nobody built yet; verify the paper as in step 2), then search `mind.searches` as in step 1 for more. Same tests as above (catchy, showable, solid, current hook); the best ones let the viewer test themselves ("Close your eyes and picture an apple: what do you see?"). Skip anything in `mind.used` or `mind.recentTitles`. Their badge is still the weekday rubric (one look per day). When you build a backlog topic, remove it from `mind.backlog` and add it to `mind.used` in `channel/rubrics.json` only via the fix branch (see Never); otherwise the history already covers it.
+
 Fallback, only if the rubric really has no 5 usable studies: fill the missing slots from the rubric `pool` (start with the pick's `topic`) with a classic fact as before (WebSearch-checked, two https sources), and mark it `"fresh": false`. It still needs a current hook (step 5).
 
-### A3. Design proposal
+**Recommend a set of 5** (usually 3 rubric + 2 mind; the strongest overall), in posting order: strongest first, mind and rubric topics alternating, so a day never starts or ends weak.
 
-Draw **one** design proposal image in the house style **Neon-Flat** with `generator/spark_style.py` (rules in `generator/SPARK_STYLE.md`): a 5-up sheet of the five hook frames, one 1080×1920 frame per proposal (rubric badge, the phenomenon as the startling first image, Sparky with `wow`, the hook as a short label), scaled to 600 px high and placed side by side on `BG` (one row of five), each with a big gold number 1 to 5 above it. Save as `$OUT/proposals.jpg` (quality 88). Look at it with the Read tool and fix it until each frame shows its phenomenon at a glance.
+### A3. Design sheet
+
+Draw **one** design sheet in the house style **Neon-Flat** with `generator/spark_style.py` (rules in `generator/SPARK_STYLE.md`): the eight hook frames, one 1080×1920 frame per proposal (rubric badge, the phenomenon as the startling first image, Sparky with `wow`, the hook as a short label), each scaled to 600 px high, in two rows of four on `BG`, each with a big gold number 1 to 8 above it and a small teal star on the recommended five. Save as `$OUT/proposals.jpg` (quality 88). Look at it with the Read tool and fix it until each frame shows its phenomenon at a glance.
 
 ### A4. Ask Philipp
 
 `mkdir -p $OUT` and write `$OUT/meta.json`:
-`{ "date", "status": "proposed", "proposedAt", "rubric", "rubricName", "style": "spark-neon", "proposals": [{ "topic", "title": "<English, max 6 words>", "hook": "<first spoken sentence, English>", "fact": "<2-3 English sentences>", "visual": "<one line: what the picture shows>", "fresh": <true if published within papers.freshFrom, else false>, "landmark": true, "attention": "<German, 1 line: how big the echo was>", "paper": { "title", "journal", "published": "YYYY-MM-DD", "doi": "<10.x/... or null>", "url": "<https link to the paper>", "peerReviewed": true }, "current": "<German, 1 line: the current hook>", "currentUrl": "<https link to the news/trend/event>", "sources": [{"title","url"}] (paper first, then the news story) } x5] }`
+`{ "date", "status": "proposed", "proposedAt", "rubric", "rubricName", "color", "style": "spark-neon", "recommended": [<numbers, e.g. 1,6,2,7,3>], "proposals": [{ "n": 1, "kind": "rubric" | "mind", "topic", "title": "<English, max 6 words>", "hook": "<first spoken sentence, English>", "fact": "<2-3 English sentences>", "visual": "<one line: what the picture shows>", "fresh": <true if published within papers.freshFrom, else false>, "landmark": true, "attention": "<German, 1 line: how big the echo was>", "paper": { "title", "journal", "published": "YYYY-MM-DD", "doi": "<10.x/... or null>", "url": "<https link to the paper>", "peerReviewed": true }, "current": "<German, 1 line: the current hook>", "currentUrl": "<https link to the news/trend/event>", "sources": [{"title","url"}] (paper first, then the news story) } x8] }`
 The hook and fact stay accurate to the paper; never overstate it. Say "new" only for fresh studies; a landmark study is introduced by its fame or its result ("This study shocked scientists ...", "In 2023, researchers found ...").
 
-Rename your thread to `Short <weekday German> <D.M.>: Themenwahl`. Post `post_message` with `proposals.jpg` attached, German:
-`Vorschläge für morgen, <rubricName> (<Wochentag, D.M.>):` then numbered 1 to 5, per topic one bold English title and then **enough German context that Philipp can judge whether people will care** (he can't judge from a headline alone):
-   - `Worum es geht:` 2 sentences, what the researchers did and found, in plain words.
-   - `Der Wow-Moment:` 1 sentence, the surprising core the viewer takes away (a number, a twist, a "wait, what?").
-   - `Warum es packt:` 1 sentence, why a normal viewer would stop scrolling (relatable, scary, funny, record-breaking, myth-busting ...).
-   - `Echo:` 1 line, how much attention the study got (e.g. "weltweit in BBC, CNN, Rappler; 2 Mio. Views auf TikTok").
+Rename your thread to `Shorts <weekday German> <D.M.>: Themenwahl`. Post `post_message` with `proposals.jpg` attached, German:
+`Vorschläge für morgen (<Wochentag, D.M.>), <rubricName> + Denkweisen. Empfohlen: <the 5 numbers in posting order>.` then numbered 1 to 8 (mark the mind ones with `🧠` and the recommended ones with `⭐`), per topic one bold English title and then **compact German context so Philipp can judge whether people will care** (he can't judge from a headline alone; with eight topics keep each to these lines):
+   - `Worum es geht:` 1 to 2 sentences, what the researchers did and found, in plain words, ending with the wow moment (a number, a twist, a "wait, what?").
+   - `Warum es packt:` 1 sentence, why a normal viewer would stop scrolling, plus the echo in a few words (e.g. "weltweit in BBC, CNN, Rappler").
    - `Aktuell, weil:` 1 line, the current hook (step 5), with its link.
    - `Im Bild:` 1 line, what the picture shows.
-   - one line `Paper: [<journal>, <D.M.YYYY>](<paper url>)` (add ` · Preprint` if not peer-reviewed). Then: `Design: Neon-Flach wie immer, Bild hängt an. Wähl eine Nummer (oder schreib dein eigenes Thema / Änderungswünsche zum Design).`
-Then `request_decision` (if you have no such tool, ask in the message instead) with the **4 strongest** titles as options (the card holds at most 4; label = title, consequence = the wow moment in one German line), recommended = the one you think works best, reason in German. In the message say that the 5th (or any number) can be picked by just writing its number. End your turn.
+   - one line `Paper: [<journal>, <D.M.YYYY>](<paper url>)` (add ` · Preprint` if not peer-reviewed).
+Then: `Design: Neon-Flach wie immer, ruhige Animation. Bild hängt an.`
+Then `request_decision` (if you have no such tool, ask in the message instead): question `Welche Shorts soll ich für morgen bauen?`, options `Empfohlene 5 bauen` (consequence: the five titles, short), `Nur die besten 4` (the first four of the recommended set), `Neue Vorschläge` (eight new topics), recommended = 0, reason in German (one line why this set). In the message say that he can also write his own numbers (e.g. `1, 3, 4, 6, 8`), his own topic, or design changes. End your turn.
 
 ## Phase B. Philipp picked
 
 Philipp's answer (a card choice or a message) wakes you.
 
-- **A number / title:** that topic. Changes to the design in the same message: apply them.
-- **His own topic:** research it as in A2 (prefer a fresh paper on it; otherwise one checked fact with two sources) and use it.
-- **"keins" / wants new ones:** go back to A2 with five new topics, new sheet, new card.
+- **`Empfohlene 5` / `Nur die besten 4`:** that set, in the recommended order.
+- **Numbers / titles:** exactly those (4 or 5 is normal; if he picks more than 5 or fewer than 4, still build what he named, at most 6 because of the upload quota). Order: as he wrote them.
+- **His own topic(s):** research each as in A2 (prefer a big study on it; otherwise one checked fact with two sources) and use it in his slot.
+- **"keine" / wants new ones:** go back to A2 with eight new topics, new sheet, new card.
 - **Only design feedback:** redraw the sheet with the change, ask again.
 - **Unclear:** take the most likely reading, say which in one line, go on.
 
-Write the chosen proposal's fields to the top level of `meta.json` (`topic`, `title`, `hook`, `fact`, `fresh`, `paper`, `sources`), `"status": "producing"`, `"startedAt"`, `"pickedAt"`. Tell Philipp in one line that you're building it (about 15 min). If a design change is something every future Short should have, note it at the end of `generator/SPARK_STYLE.md` on branch `claude/funke-daily-fix` with a pull request, and say so.
+Write `"status": "producing"`, `"pickedAt"`, `"startedAt"` and `"videos": [{ "n", "slug", "kind", "topic", "title", "hook", "fact", "fresh", "paper", "sources", "rubric", "mind": <true for mind topics>, "status": "producing" }]` (copied from the picked proposals, n = posting order) into `meta.json`. Tell Philipp in one line that you're building them (about 10 min per Short, so ~45 to 60 min for five). If a design change is something every future Short should have, note it at the end of `generator/SPARK_STYLE.md` on branch `claude/funke-daily-fix` with a pull request, and say so.
 
-## Phase B. Make the Short (after Philipp picked)
+## Phase B. Make the Shorts (after Philipp picked)
 
-Produce it exactly as `generator/DAILY.md` step 3 says (setup, Lemo-Opuscar, voice, burned-in subtitles, the phenomenon visible in the picture, 40 to 60 s, 1080×1920, under 19 MB, `poster.jpg`), project folder `/tmp/funke/DATE`, with these channel rules on top. **Language: English** for everything in the film and on YouTube (narration, on-screen text, subtitles, title, description), use the English voice and subtitles from step 3. Only your messages to Philipp are German.
+Build the Shorts **one after the other**, each in its own project folder `D=/tmp/funke/DATE/<n>-<slug>`, with the fast film framework **`generator/shorts_kit/`** (read its `README.md`: script → voice → music → `film.py` from the example → render; ~2 min render per film on 4 cores). Setup once per run as `generator/DAILY.md` step 3 says (venv, Lemo-Opuscar for the music bed, Kokoro voice, burned-in subtitles). Every film: 40 to 60 s, 1080×1920, under 19 MB, `poster.jpg` (a strong frame from the hook, after the subtitles are burned in), the phenomenon visible in the picture (`generator/DAILY.md` step 3a), and these channel rules on top. **Language: English** for everything in the film and on YouTube (narration, on-screen text, subtitles, title, description), use the English voice and subtitles from step 3. Only your messages to Philipp are German.
 
 - **Style**: always the one house style **Neon-Flat** (`spark-neon`), exactly as `generator/SPARK_STYLE.md` says: draw every frame with `generator/spark_style.py` (Pillow), including the rubric badge (`finish(rubric=...)`), Sparky the mascot and the end card (`end_card`). This replaces the Lemo-Opuscar style choice in `generator/DAILY.md` step 3 (use the library only for timing, music and technique, never for the look). Colours and font come from `spark_style.py`; the rubric's `color` is the badge colour.
 - **Same frame every day**: the rubric badge (`finish(rubric=...)`, e.g. "CHEMISTRY SATURDAY") at the top for the whole film; subtitles as step 3 says; nothing important in the bottom 420 px or the right 140 px (Shorts buttons).
@@ -83,44 +87,46 @@ Produce it exactly as `generator/DAILY.md` step 3 says (setup, Lemo-Opuscar, voi
 - **Subtle motion (Philipp, 2026-12-18):** the motion-graphics version of "No Voice in Their Head" was "etwas übertrieben". Keep animation calm: gentle fades, slides and small pops for emphasis, at most one bigger accent per scene; no constant zoom punches, bouncing or shaking text. Motion serves the phenomenon, never distracts from it.
 - If `channel/rubrics.json` has a `rule` for the rubric, follow it.
 - **Paper-based Shorts**: say early that it's new ("Scientists just found ...") if it is fresh, or that it is famous/groundbreaking if it is a landmark study, show what was thought before and what the study shows, name the journal on screen for ~2 s (small label, e.g. "Nature · Dec 2026"), stay true to the paper's claim (no hype words like "proves" or "cure"; a preprint is called "a new, not yet peer-reviewed study").
+- **Batch quality:** five films a day must not feel like a template. Same badge, look and end card, but each film gets its own key image and its own scene drawings; vary the music key (`music.py <slug>`). Look at each film's `sheet.jpg` and 3 to 4 stills before you move on, and fix what doesn't read at a glance. If one film fails after two tries, mark only that one `failed` and go on with the rest.
 
 ## Phase B (cont.). Deliver for review
 
-1. Copy `final.mp4`, `poster.jpg` and `subtitles_en.srt` (if it exists) from `/tmp/funke/DATE` into `$OUT`. Update `meta.json`: `"status": "review"`, `"durationSec"`, `"readyAt"`.
-2. Rename the thread to `Short <weekday German> <D.M.>: Freigabe`. Post `post_message` with `final.mp4` and `poster.jpg` attached, German: `Short für <Wochentag> fertig: "<title>" (<rubricName>, <n> s). Video hängt an.` Below it the English YouTube title and description you will use (see C1), ready to copy.
-3. `request_decision`: question `Short "<title>" hochladen?`, options `Hochladen` (privat auf YouTube, du stellst ihn in Studio auf Öffentlich), `Ändern` (schreib, was anders soll), `Verwerfen` (kein Upload), recommended `Hochladen`. End your turn.
+1. For each film copy `final.mp4`, `poster.jpg` and `subtitles_en.srt` from `$D` into `$OUT/<n>-<slug>/`. Update its `videos` entry: `"status": "review"`, `"durationSec"`, `"readyAt"`; then the day: `"status": "review"`.
+2. Rename the thread to `Shorts <weekday German> <D.M.>: Freigabe`. Post **one** `post_message` with all `final.mp4` files attached (and the posters), German: `<k> Shorts für <Wochentag> fertig. Videos hängen an.` Then per film, numbered in posting order: bold title, length, and the English YouTube title and description you will use (see C1), ready to copy. End with one line of posting slots: spread the films over the day at least 2 to 3 hours apart, aimed at the main audience (Philippines, UTC+8), e.g. `Posten (Wiener Zeit): 1 um 01:00, 2 um 04:00, 3 um 07:00, 4 um 11:00, 5 um 13:00 (= 8, 11, 14, 18, 20 Uhr in Manila)`.
+3. `request_decision`: question `Alle <k> Shorts hochladen?`, options `Alle hochladen` (privat auf YouTube, du stellst sie in Studio auf Öffentlich), `Einzeln entscheiden` (schreib z. B. `1, 2, 4 hochladen, 3 ändern: ...`), `Alle verwerfen` (kein Upload), recommended `Alle hochladen`. End your turn.
 
-If he wants changes (card or message): make them, deliver again (step 2 and 3). `Verwerfen`: `"status": "discarded"`, say `Verworfen.`, resolve the thread.
+If he wants changes to some films: change only those, deliver only those again (step 2 and 3 for them). A discarded film: its entry `"status": "discarded"`. All discarded: day `"status": "done"`, say `Verworfen.`, resolve the thread.
 
-## Phase C. Philipp released it
+## Phase C. Philipp released them
 
-Only after he chose `Hochladen` or wrote a clear yes (`ja`, `hochladen`, `passt`, `go`).
+Only the films he released: `Alle hochladen`, or a clear yes (`ja`, `hochladen`, `passt`, `go`) for all, or the numbers he named.
 
 ### C1. Upload
 
-If `YT_REFRESH_TOKEN` is set:
+If `YT_REFRESH_TOKEN` is set, for each released film (in posting order):
 ```sh
-python3 channel/upload.py --file $OUT/final.mp4 --title "<title> #Shorts" \
+python3 channel/upload.py --file $OUT/<n>-<slug>/final.mp4 --title "<title> #Shorts" \
   --description "<hook>\n\n<fact>\n\nPaper: <paper title>, <journal> (<published>): <paper url>\nMore: <news url>\n\n<rubricName> · One aha a day.\n#Shorts #DidYouKnow #Science #DailySpark #<Rubric>" \
   --tags "facts,did you know,science,<rubric>,<topic>" --lang en
 ```
-For a fallback fact without a paper, put `Sources:\n<url 1>\n<url 2>` instead of the `Paper:`/`More:` lines. Subtitles are burned in, so no caption track is uploaded. **Always private** (the default): never `--privacy public`, never `--publish-at`. One upload per day at most.
+For a mind topic use `#Psychology #Brain` instead of `#<Rubric>`. For a fallback fact without a paper, put `Sources:\n<url 1>\n<url 2>` instead of the `Paper:`/`More:` lines. Subtitles are burned in, so no caption track is uploaded. **Always private** (the default): never `--privacy public`, never `--publish-at`. At most 6 uploads per day (YouTube API quota: ~1,600 of 10,000 units each); if an upload fails with `quotaExceeded`, stop and say which films are left.
 
-Update `meta.json`: `"status": "uploaded"` (or `"ready"` without YouTube), `"youtubeId"`, `"youtubeUrl"`, `"uploadedAt"`, and `"uploadError"` if it failed.
+Update each `videos` entry: `"status": "uploaded"` (or `"ready"` without YouTube), `"youtubeId"`, `"youtubeUrl"`, `"uploadedAt"`, and `"uploadError"` if it failed. Then the day: `"status": "done"`.
 
 ### C2. Last message
 
-- uploaded: `Hochgeladen (privat): https://studio.youtube.com/video/<youtubeId>/edit · Dort auf Öffentlich stellen, wann du willst (z. B. morgen früh).` As long as the YouTube API audit is pending, YouTube keeps API uploads locked private; if Studio does not let him make it public, add: `Solange die API-Prüfung läuft, bleibt er gesperrt: lade final.mp4 von oben selbst in der YouTube-App hoch.`
-- no YouTube: `Fertig zum Posten: final.mp4 oben herunterladen und in der YouTube-App hochladen.`
+One message for all:
+- uploaded: `Hochgeladen (privat):` then per film `<n>. <title>: https://studio.youtube.com/video/<youtubeId>/edit`, then `Dort auf Öffentlich stellen, zu den Zeiten von oben.` As long as the YouTube API audit is pending, YouTube keeps API uploads locked private; if Studio does not let him make them public, add: `Solange die API-Prüfung läuft, bleiben sie gesperrt: lade die final.mp4 von oben selbst in der YouTube-App hoch.`
+- no YouTube: `Fertig zum Posten: die final.mp4 oben herunterladen und in der YouTube-App hochladen, zu den Zeiten von oben.`
 
-Rename the thread to `Short <weekday German> <D.M.>: hochgeladen` and resolve it.
+Rename the thread to `Shorts <weekday German> <D.M.>: hochgeladen` and resolve it.
 
 ## If something failed
 
-Write `"status": "failed", "error": "<one line>"` into `$OUT/meta.json` and say in your thread in German what broke and whether you can retry, so the next run (or Philipp) can fix it.
+Write `"status": "failed", "error": "<one line>"` into the failed film's `videos` entry (or the day, if nothing could be built) in `$OUT/meta.json` and say in your thread in German what broke and whether you can retry, so the next run (or Philipp) can fix it. The other films of the day go on.
 
 ## Never
 
 - Change the repo, except a fix to `channel/` or `generator/` on branch `claude/funke-daily-fix` with a pull request.
-- Build before Philipp picked; upload before he released it; upload anything public or more than one video per day.
+- Build before Philipp picked; upload a film before he released it; upload anything public or more than 6 videos per day.
 - Touch other days' folders in `/mnt/project-files/shorts/`.
