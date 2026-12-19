@@ -1,0 +1,12 @@
+{"voice":"af_heart","speed":1.05,"lead":0.3,"lines":[
+{"id":"hook","text":"Scientists asked a sleeping person a math question. And they answered.","pause":0.4},
+{"id":"lucid","text":"They were in a lucid dream: dreaming, and knowing it."},
+{"id":"code","text":"Before bed, they learned a code: answer by moving your eyes left and right."},
+{"id":"para","text":"In dream sleep your body is paralyzed, but your eyes can still move."},
+{"id":"ask","text":"Then the researchers asked: what is 8 minus 6?","say":"Then the researchers asked: what is eight minus six?","pause":0.5},
+{"id":"answer","text":"The closed eyes went left, right. Left, right. Two.","pause":0.5},
+{"id":"labs","text":"Labs in the US, France, Germany and the Netherlands got answers too."},
+{"id":"paper","text":"Published in Current Biology: real two-way talk with dreamers."},
+{"id":"sky","text":"Some dreamers heard the question inside their dream, like a voice from outside."},
+{"id":"q","text":"What would you ask someone in their dream?","pause":0.2}
+]}

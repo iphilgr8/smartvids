@@ -221,5 +221,59 @@
     ],
     "note": "newsDomains tested with WebSearch 2026-12-14; arstechnica.com / theconversation.com / newscientist.com made the search fail (HTTP 400). phys.org pages often can't be fetched: read the same story on sciencedaily.com, eurekalert.org or medicalxpress.com.",
     "landmarkYears": 5
+  },
+  "batch": {
+    "why": "Since 2026-12-19 (Philipp): 4-5 Shorts per day instead of one. One run proposes a pool, Philipp picks, all are built, he releases each.",
+    "videosPerDay": 5,
+    "minVideos": 4,
+    "proposals": 10,
+    "mix": "Of the 10 proposals: 5 from the weekday rubric, 3 mind/thinking-style topics, 2 wildcards from two other rubrics (Philipp 2026-12-19: more variety). Recommended set = 5, usually 2 rubric + 2 mind + 1 wildcard.",
+    "uploadQuota": "YouTube API default quota 10,000 units/day, videos.insert costs ~1,600 → at most 6 uploads per day."
+  },
+  "mind": {
+    "why": "2026-12-18: 'No Voice in Their Head' (anendophasia) resonated extremely well; Philipp liked all 10 mind topics. Favor how differently people think and perceive, backed by big studies, ideally with a self-test for the viewer.",
+    "searches": [
+      "how people think differently study",
+      "inner voice study",
+      "aphantasia study",
+      "memory study viral",
+      "perception illusion study",
+      "face recognition brain study",
+      "dreams sleep brain study",
+      "personality brain viral study"
+    ],
+    "backlog": [
+      {
+        "topic": "Aphantasia: no mind's eye",
+        "hint": "Current Biology 2025 / Zeman 2015"
+      },
+      {
+        "topic": "People would rather shock themselves than sit and think",
+        "hint": "Wilson et al., Science 2014"
+      },
+      {
+        "topic": "Thinking hard feels unpleasant everywhere",
+        "hint": "David et al., Psychological Bulletin 2024"
+      },
+      {
+        "topic": "Seeing faces as demons (prosopometamorphopsia)",
+        "hint": "Mello et al., The Lancet 2024"
+      },
+      {
+        "topic": "No memories of your own life (SDAM)",
+        "hint": "Palombo et al., Neuropsychologia 2015"
+      },
+      {
+        "topic": "The Dress: why we see different colours",
+        "hint": "Journal of Vision 2017"
+      }
+    ],
+    "used": [
+      "No Voice in Their Head (anendophasia)",
+      "Lucid dreamers answer questions (Current Biology 2021)",
+      "Super-recognisers (Proc R Soc B 2025)",
+      "Musical anhedonia (Trends Cogn Sci 2025)",
+      "Culture changes where you look (PNAS 2005)"
+    ]
   }
 }
