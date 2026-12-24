@@ -175,7 +175,7 @@
       ]
     }
   },
-  "review": "Every Short is uploaded private; Philipp posts or discards it.",
+  "review": "Philipp releases or discards every Short; released ones are uploaded with their posting slot and go public then.",
   "papers": {
     "why": "Since 2026-12-14 (Philipp): proposals come from real studies, not the topic pool. Since 2026-12-17: prefer landmark studies with the most attention (viral, widely covered) from the last ~5 years, need not be brand-new.",
     "freshDays": 21,
@@ -228,7 +228,7 @@
     "minVideos": 4,
     "proposals": 10,
     "mix": "Of the 10 proposals: 5 from the weekday rubric, 3 mind/thinking-style topics, 2 wildcards from two other rubrics (Philipp 2026-12-19: more variety). Recommended set = 5, usually 2 rubric + 2 mind + 1 wildcard.",
-    "uploadQuota": "YouTube API default quota 10,000 units/day, videos.insert costs ~1,600 → at most 6 uploads per day."
+    "uploadQuota": "YouTube API: 100 videos.insert calls per day by default (own quota bucket since 2026-06-01)."
   },
   "mind": {
     "why": "2026-12-18: 'No Voice in Their Head' (anendophasia) resonated extremely well; Philipp liked all 10 mind topics. Favor how differently people think and perceive, backed by big studies, ideally with a self-test for the viewer.",

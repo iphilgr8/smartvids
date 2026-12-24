@@ -10,10 +10,12 @@ Credentials come from environment variables, set by Philipp in the cloud environ
       [--tags a,b] [--privacy private|unlisted|public] [--publish-at 2026-12-13T16:00:00Z] [--srt subs.srt]
       prints one JSON line: {"id": "...", "url": "https://youtube.com/shorts/...", "privacy": "..."}
 
-Note: until the API project has passed YouTube's compliance audit, every video it
-uploads is locked to private, whatever --privacy says. Philipp then publishes it by hand.
+Default is private, so nothing goes public by accident. Only pass --privacy public or
+--publish-at for a Short Philipp released for publishing. Since 2026-11-02 YouTube no longer
+locks uploads of unaudited API projects to private (YouTube Data API revision history).
 """
 import argparse, json, os, sys, time, urllib.error, urllib.parse, urllib.request
+from datetime import datetime, timezone
 
 API = "https://www.googleapis.com"
 
@@ -59,19 +61,26 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--check", action="store_true")
     p.add_argument("--file"); p.add_argument("--title"); p.add_argument("--description", default="")
-    p.add_argument("--tags", default=""); p.add_argument("--privacy", default="private")
-    p.add_argument("--publish-at", help="ISO time; needs --privacy private, publishes then")
+    p.add_argument("--tags", default=""); p.add_argument("--privacy", default="private", choices=["private", "unlisted", "public"])
+    p.add_argument("--publish-at", help="future UTC time like 2026-12-13T16:00:00Z; stays private until then, then goes public")
     p.add_argument("--category", default="27", help="27 Education, 28 Science & Technology")
     p.add_argument("--lang", default="en"); p.add_argument("--srt")
     a = p.parse_args()
-    tok = token()
 
     if a.check:  # the youtube.upload scope cannot read the channel, so only the token is checked
+        token()
         print(json.dumps({"token": "ok"}))
         return
 
     if not (a.file and a.title):
         sys.exit("--file and --title are required")
+    if a.publish_at:
+        try:
+            when = datetime.strptime(a.publish_at, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+        except ValueError:
+            sys.exit("--publish-at must look like 2026-12-13T16:00:00Z (UTC)")
+        if when <= datetime.now(timezone.utc):
+            sys.exit(f"--publish-at {a.publish_at} is in the past")
     title = a.title if len(a.title) <= 100 else a.title[:99] + "…"
     status = {"privacyStatus": a.privacy, "selfDeclaredMadeForKids": False, "containsSyntheticMedia": False}
     if a.publish_at:
@@ -81,6 +90,7 @@ def main():
                         "defaultLanguage": a.lang, "defaultAudioLanguage": a.lang},
             "status": status}
     size = os.path.getsize(a.file)
+    tok = token()
     r = call("POST", f"{API}/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status", tok, meta,
              {"X-Upload-Content-Type": "video/mp4", "X-Upload-Content-Length": str(size)}, raw=True)
     session = r.headers["Location"]
@@ -90,6 +100,7 @@ def main():
 
     print(json.dumps({"id": vid, "url": f"https://youtube.com/shorts/{vid}",
                       "privacy": video.get("status", {}).get("privacyStatus"),
+                      "publishAt": video.get("status", {}).get("publishAt"),
                       "uploadStatus": video.get("status", {}).get("uploadStatus")}))
     sys.stdout.flush()
 
