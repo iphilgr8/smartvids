@@ -1,0 +1,12 @@
+{"voice":"af_heart","speed":1.05,"lead":0.3,"lines":[
+{"id":"hook","text":"Scientists dropped people from a tower, to test if fear slows down time.","pause":0.35},
+{"id":"claim","text":"You know the feeling: something goes wrong, and suddenly everything moves in slow motion.","pause":0.35},
+{"id":"fall","text":"So volunteers fell 31 meters, backwards, into a net.","say":"So volunteers fell thirty one meters, backwards, into a net.","pause":0.4},
+{"id":"watch","text":"On their wrist, a display flickered just too fast to read."},
+{"id":"logic","text":"If time really slowed down, the numbers should become clear.","pause":0.4},
+{"id":"result","text":"They didn't. Falling people saw no better than on the ground.","pause":0.35},
+{"id":"but","text":"But afterwards, their own fall felt 36 percent longer than watching someone else's.","say":"But afterwards, their own fall felt thirty six percent longer than watching someone else's.","pause":0.3},
+{"id":"why","text":"So fear may not stretch the moment. It may pack more into the memory.","pause":0.3},
+{"id":"small","text":"It was a small study, but a brave one."},
+{"id":"q","text":"When did time slow down for you?","pause":0.2}
+]}

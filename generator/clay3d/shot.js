@@ -1,0 +1,6 @@
+const { chromium } = require('playwright'), fs = require('fs'), http = require('http'), path = require('path');
+const root = '/tmp/film/web'; const srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); fs.readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { 'content-type': f.endsWith('.js') ? 'text/javascript' : f.endsWith('.html') ? 'text/html' : 'application/octet-stream' }); r.end(d); }); });
+(async () => { await new Promise(k => srv.listen(0, k)); const [, , qs, expr, out] = process.argv; const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }); const p = await b.newPage({ viewport: { width: 1080, height: 1920 } }); p.on('console', m => console.log(m.text().slice(0, 600))); p.on('pageerror', e => console.log('ERR', e.message)); p.setDefaultTimeout(100000);
+  await p.goto(`http://localhost:${srv.address().port}/index.html?${qs}`); await p.waitForFunction('window.ready'); console.log(await p.evaluate('window.ready'));
+  for (const [i, e] of expr.split(';').entries()) { console.log(e, await p.evaluate(e)); const d = await p.evaluate("document.querySelector('canvas').toDataURL('image/jpeg',.93)"); fs.writeFileSync(out.replace('#', i), Buffer.from(d.split(',')[1], 'base64')); }
+  await b.close(); srv.close(); })();
