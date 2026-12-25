@@ -9,14 +9,15 @@
     "#DailySpark"
   ],
   "houseStyles": {
-    "spark-neon": "The one house style since 2026-12-13 (Philipp chose option A): Neon-Flat, flat vector objects with a light rim and soft halos on night blue #0d1326, no outlines, mascot Sparky. Spec: generator/SPARK_STYLE.md, drawn with generator/spark_style.py"
+    "clay": "The one house style since 2026-12-25 (Philipp's choice): Knetfilm, handmade clay figures and props with soft studio light, stop-motion at 12 poses per second. Spec and kit: generator/clay3d/README.md",
+    "spark-neon": "The house style from 2026-12-13 to 2026-12-24, now only for the proposal sketches: Neon-Flat, flat vector objects with a light rim and soft halos on night blue #0d1326, no outlines, mascot Sparky. Spec: generator/SPARK_STYLE.md, drawn with generator/spark_style.py"
   },
   "days": {
     "1": {
       "id": "space",
       "name": "Space Monday",
       "color": "#7b6cff",
-      "style": "spark-neon",
+      "style": "clay",
       "pool": [
         "Black holes",
         "Planets and moons",
@@ -39,7 +40,7 @@
       "id": "body",
       "name": "Body Tuesday",
       "color": "#ff3d8b",
-      "style": "spark-neon",
+      "style": "clay",
       "pool": [
         "The brain",
         "Senses and perception",
@@ -62,7 +63,7 @@
       "id": "history",
       "name": "History Gossip Wednesday",
       "color": "#ffb02e",
-      "style": "spark-neon",
+      "style": "clay",
       "pool": [
         "Bizarre customs",
         "Forgotten scandals",
@@ -85,7 +86,7 @@
       "id": "tech",
       "name": "Tech Thursday",
       "color": "#20d6c7",
-      "style": "spark-neon",
+      "style": "clay",
       "pool": [
         "How AI works",
         "Chips and computers",
@@ -108,7 +109,7 @@
       "id": "psych",
       "name": "Psych Friday",
       "color": "#c86bff",
-      "style": "spark-neon",
+      "style": "clay",
       "pool": [
         "Thinking errors",
         "Everyday biases",
@@ -131,7 +132,7 @@
       "id": "chemistry",
       "name": "Chemistry Saturday",
       "color": "#ff6a3d",
-      "style": "spark-neon",
+      "style": "clay",
       "pool": [
         "Colour-change reactions",
         "Elements with superpowers",
@@ -155,7 +156,7 @@
       "id": "nature",
       "name": "Nature Sunday",
       "color": "#3ddc84",
-      "style": "spark-neon",
+      "style": "clay",
       "pool": [
         "Extreme animals",
         "The deep sea",

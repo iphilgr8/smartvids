@@ -1,5 +1,7 @@
 # Daily Spark house style: "Neon-Flat"
 
+> Replaced on 2026-12-25 by the clay look (`generator/clay3d/README.md`). Neon-Flat is now only used for the quick proposal sketches in `channel/DAILY.md` A3.
+
 Every Daily Spark Short uses this one look, whatever the rubric, so the channel is recognisable in the feed. Philipp chose it on 2026-12-13 (option A of three: Neon-Flat, Sticker, Chalk); reference frame `/mnt/project-files/zeichenstil/neon.jpg`, demo clip `/mnt/project-files/zeichenstil/neon-demo.mp4`. No other style, no Lemo-Opuscar library style, no three.js, no whiteboard, no ASCII.
 
 Draw every frame with `generator/spark_style.py` (Pillow, 2x supersampled). Its docstring shows the API, `generator/examples/spark-style/demo.py` uses every building block once. Write your own shapes for the subject with `Canvas.shape()` / `circle()` / `blob()` / `detail()`, never a different renderer.
