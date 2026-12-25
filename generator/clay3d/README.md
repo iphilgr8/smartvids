@@ -1,23 +1,47 @@
-# clay3d: three.js look tests and the clay trial film (2026-12-25)
+# clay3d: the Daily Spark house style "Knetfilm" (clay stop-motion, three.js)
 
-Trial for a richer look than Neon-Flat. Not used by the daily run yet; Philipp decides on the style first.
+Philipp chose it on 2026-12-25 after comparing full trial films. Reference: `example/` (rendered:
+`/mnt/project-files/stilproben-3d/probevideo-knete.mp4`). Everything looks hand-made from clay: thumb dents, soft studio light, 12 poses per second.
 
-- `lib.js`: clay material (thumb dents, fingerprints, stop-motion "boil"), the `Jumper` figure with poses, 3D text,
-  `Studio` (averages N passes with moving lights: soft shadows, sky occlusion, lens blur, anti-aliasing) and `printPass` (ink/riso looks).
-- `world.js`: tower, net, trees, clouds. `film.js`: the ten shots of "They Dropped People to Test Time", timed to the voice (`T`).
-- `look.js` (clay, riso, ink stills) and `paper.js` (papercut still).
-- `freefall/`: narration script and sound effects.
+## Make a film
 
-Setup (paths are fixed to `/tmp/film/web`): copy the `.js`/`.html` files there, `npm i three@0.188.0 opentype.js`, link `three/` to the
-package, copy `opentype.mjs` as `opentype.js`, copy three's `TTFLoader.js` as `ttf.js` with its CDN import pointed at `./opentype.js`
-(the CDN is blocked in the cloud), and copy `generator/fonts/SpaceGrotesk_700Bold.ttf` as `font.ttf`.
+`D` is the film's own folder, e.g. `/tmp/funke/DATE/1-slug`. Once per session: `. generator/setup.sh` and `sh generator/clay3d/setup.sh`.
 
-Render: `node render.js FROM TO 12 900` writes 12 fps frames to `/tmp/film/f` and skips existing ones. Four processes side by side on
-4 cores (no GPU) need about 12 minutes for a 40 s film. Stills: `bash stills.sh out.jpg 8 720 1.2 8.6 20.3`.
-Then ffmpeg (12 fps in, 24 fps out) + `mix2.wav`, and `generator/burn_captions.py`.
+1. `$D/script.json`, then `$FUNKE_PY generator/narrate.py $D/script.json $D/voice --check`
+2. `$FUNKE_PY generator/shorts_kit/music.py $D <slug>` writes `mix.wav`. Optional sound effects: `$D/sfx.json` (see `example/sfx.json`), then `$FUNKE_PY generator/clay3d/sfx.py $D` writes `mix2.wav`, which the renderer prefers.
+3. `$D/film.js`: one shot per narration line (below).
+4. `node generator/clay3d/render.js $D stills 1.2 8.6 20.3` writes `$D/stills.jpg` (about 3 s per still). Fix framing here, before the full render.
+5. `node generator/clay3d/render.js $D` writes `final.mp4` (captions burned in), `poster.jpg` and `sheet.jpg`. About 12 minutes for 40 s on 4 cores, and it uses all cores: render one film at a time. Frames in `$D/f` are kept; after a fix delete only the changed ones (12 per second) and run it again.
 
-## Ink comic look
+## film.js
 
-The same film as a hand-inked comic: open the page with `style=ink`, or `node render.js FROM TO 1 1080 ink` (frames go to `/tmp/film/fi`).
-Outlines come from normals and depth, hatching from the light, walls switch to the pastel palette `PAL` in `film.js`. A 40 s film
-takes about 3 minutes with three processes. Burn captions with `--crf 28` (the fine lines make larger files).
+```js
+import { film, V, clay, C, Jumper, ball, box, text, pop, ease, cyc, setCam, Q } from '/kit/kit.js';
+await film({
+  hook: (sc, w) => {                      // same id as in script.json; build the scene once
+    cyc(sc, '#8d5bd6');                   // seamless backdrop
+    const J = new Jumper(); sc.add(J.g);
+    const at = w('dropped');              // when that word is spoken, in seconds of this shot
+    return t => {                         // pose it for time t of this shot
+      J.pose({ look: [0, .5], mouth: 'O', brow: 1 });
+      setCam([0, 4, 14], [0, 2, 0], 35);  // position, target, vertical field of view
+      return { center: V(0, 2, 0), range: 7, focus: 14 };
+    };
+  },
+});
+```
+
+- A shot starts 0.15 s before its line. A line without a shot stays in the shot before. The end card comes by itself.
+- Light settings returned by a shot: `key` (direction), `keyC`, `keyI`, `center` and `range` (shadow area, as small as possible), `focus` (camera distance of the sharp plane), `lens` (blur, 0.05 close to 0.14 far), `ex` (brightness).
+- `lib.js`: `clay(color, {bump, scale, rough})`, `ball`, `box`, `rod`, `mesh`, `text(string, size, material)`, `Limb` (bendy arm), `Jumper({suit, helmet, skin, watch})` with `pose({arms, legs, look, mouth: 'o' | 'O' | 'smile', brow: 1 worried … -.95 neutral, eye, head})`, easing `pop`, `ease`, `eout`, `lerp`, `clamp`, seeded `rng`.
+- `kit.js`: `cyc`, `wall`, `stopwatch`, `Led(width, '73')`, `FLAIL(t)`, `Q`, `setCam`. `world.js` as `W`: `tower`, `Net`, `tree`, `cloud`, `ground`.
+
+## Rules
+
+- Keep the subject between y 150 and 1240 of 1920 (captions sit at 1270 to 1350). Half the visible width is only `tan(fov/2) × distance × 0.56`: most first drafts are too wide.
+- One bold clay colour per backdrop, changing from shot to shot. Key numbers and labels as big clay letters.
+- The film's own objects and figures carry the story; the helmet and suit belong to the free-fall film, so give each film its own cast.
+- Calm motion: small pops, one bigger accent per scene. No camera shake. No large flashing areas.
+- Every random choice uses `rng(seed)`; a frame must look the same whichever process renders it.
+
+The ink comic, riso and papercut looks from the comparison are in commit 9d810af.
