@@ -1,5 +1,7 @@
 # shorts_kit: fast film framework for Daily Spark Shorts
 
+> Films are made with `generator/clay3d/` since 2026-12-25. Still used from here: `music.py`.
+
 Built for the four "Denkweisen" Shorts (2026-12-18, ~2 min render each) and reused for every Short since the
 4-5-per-day batch (2026-12-19). Neon-Flat via `generator/spark_style.py`, subtle motion (fades, small pops).
 
