@@ -1,0 +1,3 @@
+# usage: stills.sh out n w t1 t2 ...  (three browsers side by side)
+cd /tmp/film; o=$1; n=$2; w=$3; shift 3; rm -f s_*.jpg; T=("$@"); for k in 0 1 2; do e=""; for ((i=k;i<${#T[@]};i+=3)); do e="$e;at(${T[$i]},$n)"; done; [ -n "$e" ] && (timeout 110 node shot.js "m=film&style=ink&w=$w" "${e:1}" /tmp/film/s_$k-#.jpg | grep -v Driver | sort | uniq -c | grep -iE "err|warn|fail" ) & done; wait
+fs=(); for ((i=0;i<${#T[@]};i++)); do fs+=(-i s_$((i%3))-$((i/3)).jpg); done; c=""; for ((i=0;i<${#T[@]};i++)); do c="$c[$i]scale=360:-1[a$i];"; done; for ((i=0;i<${#T[@]};i++)); do c="$c[a$i]"; done; ffmpeg -v error -y "${fs[@]}" -filter_complex "${c}hstack=${#T[@]}" $o

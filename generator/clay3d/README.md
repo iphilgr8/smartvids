@@ -15,3 +15,9 @@ package, copy `opentype.mjs` as `opentype.js`, copy three's `TTFLoader.js` as `t
 Render: `node render.js FROM TO 12 900` writes 12 fps frames to `/tmp/film/f` and skips existing ones. Four processes side by side on
 4 cores (no GPU) need about 12 minutes for a 40 s film. Stills: `bash stills.sh out.jpg 8 720 1.2 8.6 20.3`.
 Then ffmpeg (12 fps in, 24 fps out) + `mix2.wav`, and `generator/burn_captions.py`.
+
+## Ink comic look
+
+The same film as a hand-inked comic: open the page with `style=ink`, or `node render.js FROM TO 1 1080 ink` (frames go to `/tmp/film/fi`).
+Outlines come from normals and depth, hatching from the light, walls switch to the pastel palette `PAL` in `film.js`. A 40 s film
+takes about 3 minutes with three processes. Burn captions with `--crf 28` (the fine lines make larger files).
