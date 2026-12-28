@@ -29,22 +29,37 @@ const cache = {};
 export function clay(color, o = {}) {
   const key = color + JSON.stringify(o); if (cache[key]) return cache[key];
   const m = new THREE.MeshPhysicalMaterial({ color, roughness: o.rough ?? .62, sheen: .35, sheenRoughness: .5, sheenColor: new THREE.Color(color).lerp(new THREE.Color('#fff'), .4), side: o.side ?? THREE.FrontSide, emissive: o.emissive ?? '#000', emissiveIntensity: o.ei ?? 1 });
-  const bump = o.bump ?? 1, sc = o.scale ?? .55;
-  m.onBeforeCompile = s => { s.uniforms.uClay = U.clay; s.uniforms.uBoil = U.boil; s.uniforms.uB = { value: bump }; s.uniforms.uS = { value: sc };
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vO; varying vec3 vON; uniform vec3 uBoil; uniform float uB;')
+  m.userData = { c: color, bump: o.bump ?? 1, sc: o.scale ?? .55 }; dress(m, U.boil, { value: new THREE.Vector3() });
+  return cache[key] = m;
+}
+// the clay shader; uSeed = which piece of clay this is (its own dents and prints), uBoil = how the animator's fingers changed it
+function dress(m, uBoil, uSeed) { const { bump, sc } = m.userData;
+  m.onBeforeCompile = s => { s.uniforms.uClay = U.clay; s.uniforms.uBoil = uBoil; s.uniforms.uSeed = uSeed; s.uniforms.uB = { value: bump }; s.uniforms.uS = { value: sc };
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vO; varying vec3 vON; uniform vec3 uBoil, uSeed; uniform float uB;')
       .replace('#include <begin_vertex>', `#include <begin_vertex>
         vec3 scl = vec3(length(modelMatrix[0].xyz), length(modelMatrix[1].xyz), length(modelMatrix[2].xyz)); vO = position * scl; vON = normal;
-        vec3 q = vO * 5. + uBoil * 3.; float w = sin(q.x + 1.3 * q.y) * sin(q.y * 1.1 + q.z) + .6 * sin(q.z * 2.1 + q.x * 1.7 + 2.);
+        vec3 q = vO * 5. + uBoil * 3. + uSeed * 7.; float w = sin(q.x + 1.3 * q.y) * sin(q.y * 1.1 + q.z) + .6 * sin(q.z * 2.1 + q.x * 1.7 + 2.);
         transformed += normal * w * .012 * uB / scl;`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-        varying vec3 vO; varying vec3 vON; uniform sampler2D uClay; uniform vec3 uBoil; uniform float uB, uS;
-        float hC(vec3 p, vec3 n) { vec3 w = pow(abs(n), vec3(4.)); w /= w.x + w.y + w.z; p = p * uS + uBoil * .13; return texture2D(uClay, p.yz).r * w.x + texture2D(uClay, p.xz).r * w.y + texture2D(uClay, p.xy).r * w.z; }`)
+        varying vec3 vO; varying vec3 vON; uniform sampler2D uClay; uniform vec3 uBoil, uSeed; uniform float uB, uS;
+        float hC(vec3 p, vec3 n) { vec3 w = pow(abs(n), vec3(4.)); w /= w.x + w.y + w.z; p = p * uS + uBoil * .13 + uSeed; return texture2D(uClay, p.yz).r * w.x + texture2D(uClay, p.xz).r * w.y + texture2D(uClay, p.xy).r * w.z; }`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         { float h = hC(vO, normalize(vON)); vec3 px = dFdx(-vViewPosition), py = dFdy(-vViewPosition); vec2 d = vec2(dFdx(h), dFdy(h)) * .085 * uB;
           vec3 r1 = cross(py, normal), r2 = cross(normal, px); float det = dot(px, r1); vec3 g = sign(det) * (d.x * r1 + d.y * r2); normal = normalize(abs(det) * normal - g); }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
         diffuseColor.rgb *= .86 + .28 * hC(vO * .5, normalize(vON));`); };
-  m.customProgramCacheKey = () => 'clay'; m.userData.c = color; return cache[key] = m;
+  m.customProgramCacheKey = () => m.vertexColors ? 'clayv' : 'clay';
+}
+// Every mesh gets its own clay: own prints from the start, and a new surface only when the animator touches it, i.e. when it
+// moved or was reshaped since the last touch (on twos, each object on its own beat). What stands still keeps its surface,
+// apart from a rare brush; backdrops never change. Call once per frame, in order, from the start of the shot.
+export class Hands { constructor() { this.m = new Map(); this.n = 0; }
+  step(sc, k) { sc.updateMatrixWorld(true); sc.traverse(o => { if (!o.isMesh || !o.material?.userData?.c) return; let h = this.m.get(o);
+    if (!h) { const r = rng(++this.n * 7919); h = { id: this.n, c: 0, b: { value: new THREE.Vector3() }, s: { value: new THREE.Vector3(r(), r(), r()) }, src: null, last: null }; o.geometry.computeBoundingSphere(); h.set = o.geometry.boundingSphere.radius > 15; this.m.set(o, h); }
+    if (h.src !== o.material) { const c = o.material.clone(); dress(c, h.b, h.s); o.material = h.src = c; }
+    if (h.set) return; const p = o.geometry.attributes.position, e = o.matrixWorld.elements, g = [0, p.count >> 2, p.count >> 1, p.count - 1].flatMap(i => { const v = new THREE.Vector3().fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld); return [v.x, v.y, v.z]; });
+    const beat = (k + h.id) % 2 === 0, moved = !h.last || g.some((x, i) => Math.abs(x - h.last[i]) > .012), brush = rng(h.id * 131 + k * 17)() < .02;
+    if (!h.last || beat && moved || brush) { h.last = g; const r = rng(h.id * 7919 + ++h.c * 104729); h.b.value.set(r() * .12, r() * .13, r() * .13); } }); }
 }
 export let FONT;
 export async function init() { U.clay.value = clayTexture(); const l = new TTFLoader(); FONT = new Font(await l.loadAsync('/vendor/font.ttf')); }

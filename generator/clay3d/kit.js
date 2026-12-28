@@ -1,5 +1,5 @@
 // Shared pieces of every clay Short: backdrops, props, camera, end card and the timeline that follows the voice.
-import { THREE, V, clay, init, Studio, C, ball, box, mesh, text, rng, clamp, lerp, ease, eout, pop, U } from './lib.js';
+import { THREE, V, clay, init, Studio, C, ball, box, mesh, text, rng, clamp, lerp, ease, eout, pop, Hands } from './lib.js';
 export * from './lib.js'; export * as W from './world.js';
 export const FPS = 12;
 const eul = (x, y, z, o = 'XYZ') => new THREE.Euler(x, y, z, o); export const Q = (x, y, z) => new THREE.Quaternion().setFromEuler(eul(x, y, z));
@@ -27,9 +27,21 @@ export async function film(shots) {
   const get = f => fetch(f).then(r => r.json()), [lines, words] = [await get('voice/lines.json'), await get('voice/words.json')]; await init();
   const cuts = lines.filter(l => shots[l.id]).map((l, i) => ({ id: l.id, t: i ? l.t0 - .15 : 0 })), last = Math.max(...lines.map(l => l.t1)) + .35; cuts.push({ id: 'end', t: last });
   const q = new URLSearchParams(location.search), w = +(q.get('w') || 1080); S = new Studio(1080, 1920, w, Math.round(w * 16 / 9)); cam = new THREE.PerspectiveCamera(35, 9 / 16, .1, 160);
-  const clean = s => s.toLowerCase().replace(/[.,!?:;"]/g, ''); let cur = null, sc, upd;
+  const clean = s => s.toLowerCase().replace(/[.,!?:;"]/g, ''); let cur = null, sc, upd, hands, k0, at, light;
   window.frames_ = Math.floor((last + 2.25) * FPS); window.cuts_ = cuts;
   window.fr = (i, n = 12) => { const t = i / FPS, c = cuts.filter(c => t >= c.t - 1e-6).pop();
-    if (c !== cur) { sc?.traverse(o => o.geometry?.dispose()); sc = new THREE.Scene(); const word = (x, k = 0) => { const h = words.filter(o => o.line === c.id && clean(o.w) === clean(x))[k]; if (!h) throw new Error(`no word "${x}" in line ${c.id}`); return h.t0 - c.t; }; upd = (c.id === 'end' ? endCard : shots[c.id])(sc, word); cur = c; }
-    U.boil.value.set((i % 4) * .035, (i * 3 % 5) * .03, (i * 2 % 3) * .04); S.render(sc, cam, { ...base, ...upd(t - c.t) }, n, i); return c.id; };
+    if (c !== cur) { sc?.traverse(o => o.geometry?.dispose()); sc = new THREE.Scene(); const word = (x, k = 0) => { const h = words.filter(o => o.line === c.id && clean(o.w) === clean(x))[k]; if (!h) throw new Error(`no word "${x}" in line ${c.id}`); return h.t0 - c.t; }; upd = (c.id === 'end' ? endCard : shots[c.id])(sc, word); cur = c; hands = new Hands(); at = k0 = Math.ceil(c.t * FPS - 1e-6); at--; }
+    if (i < at) { cur = null; return window.fr(i, n); }
+    while (at < i) { at++; light = upd(at / FPS - c.t); hands.step(sc, at - k0); } // the same frame looks the same in every render process
+    if (n) S.render(sc, cam, { ...base, ...light }, n, i); return c.id; };
+  window.overlaps_ = i => { window.fr(i, 0); return overlaps(sc); };
 }
+
+// Which separate objects (top-level children of the scene) are pushed into each other? Returns [name, name, depth].
+// Name objects with o.name; o.userData.ok = ['other name'] or true allows a contact that is meant (half buried, held in a hand).
+function overlaps(sc, min = .05) { sc.updateMatrixWorld(true); const D = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }), vis = o => { for (; o; o = o.parent) if (!o.visible) return false; return true; }, ray = new THREE.Raycaster();
+  const A = sc.children.map((g, i) => { const ms = []; g.traverse(o => { if (o.isMesh && vis(o)) { const b = new THREE.Box3().setFromObject(o, true), s = b.getSize(V(0, 0, 0)); if (s.length() > .02 && s.x < 30 && !o.userData.air) ms.push([o, b]); } }); return { g, ms, n: g.name || g.type + i, box: ms.reduce((q, [, b]) => q.union(b), new THREE.Box3()) }; }).filter(a => a.ms.length);
+  const ok = (a, b) => a.g.userData.ok === true || a.g.userData.ok?.includes(b.n), DIR = [V(1, .013, .017), V(-1, .011, .019), V(.012, 1, .015), V(.014, -1, .018), V(.016, .012, 1), V(.013, .017, -1)].map(d => d.normalize());
+  const deep = (p, m) => { const save = m.material; m.material = D; let d = 9; for (const v of DIR) { ray.set(p, v); const h = ray.intersectObject(m, false); if (h.length % 2 === 0) { d = 0; break; } d = Math.min(d, h[0].distance); } m.material = save; return d; };
+  const into = (a, b) => { let d = 0; for (const [m, mb] of a.ms) for (const [q, qb] of b.ms) { if (!mb.intersectsBox(qb)) continue; const p = m.geometry.attributes.position, I = []; for (let i = 0; i < p.count; i++) { const v = V(0, 0, 0).fromBufferAttribute(p, i).applyMatrix4(m.matrixWorld); if (qb.containsPoint(v)) I.push(v); } const st = Math.max(1, I.length / 60 | 0); for (let i = 0; i < I.length; i += st) d = Math.max(d, deep(I[i], q)); } return d; };
+  const out = []; for (let i = 0; i < A.length; i++) for (let j = i + 1; j < A.length; j++) { const a = A[i], b = A[j]; if (ok(a, b) || ok(b, a) || !a.box.intersectsBox(b.box)) continue; const d = Math.max(into(a, b), into(b, a)); if (d > min) out.push([a.n, b.n, +d.toFixed(2)]); } return out; }

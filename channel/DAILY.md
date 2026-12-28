@@ -85,6 +85,7 @@ Build the Shorts **one after the other**, each in its own project folder `D=/tmp
 
 - **Style**: always the one house style **Knetfilm** (`clay`, Philipp's choice of 2026-12-25; it replaced Neon-Flat): handmade clay figures and props in three.js, exactly as `generator/clay3d/README.md` says. Reference film: `/mnt/project-files/stilproben-3d/probevideo-knete.mp4`. This replaces the Lemo-Opuscar style choice in `generator/DAILY.md` step 3 (use the library only for music).
 - **Same frame every day**: subtitles as step 3 says, the clay end card (automatic), nothing important in the bottom 420 px or the right 140 px (Shorts buttons). No rubric badge.
+- **Plan the scenes first** (Philipp, 2026-12-28): follow "Story" in the clay3d README, write `visual.md` before any code, and run the overlap check (`render.js $D check 1`) until it reports 0 pairs.
 - **Story**: the hook is spoken and shown in the first 2 seconds (a question or a startling image), then the mechanism shown visually step by step, then the payoff. End with a question to the viewers (shown and spoken), then the end card, where Sparky the clay spark winks (`kit.js` adds it).
 - **Subtle motion (Philipp, 2026-12-18):** the motion-graphics version of "No Voice in Their Head" was "etwas übertrieben". Keep animation calm: gentle fades, slides and small pops for emphasis, at most one bigger accent per scene; no constant zoom punches, bouncing or shaking text. Motion serves the phenomenon, never distracts from it.
 - If `channel/rubrics.json` has a `rule` for the rubric, follow it.
