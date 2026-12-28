@@ -226,9 +226,9 @@
   "batch": {
     "why": "Since 2026-12-19 (Philipp): 4-5 Shorts per day instead of one. One run proposes a pool, Philipp picks, all are built, he releases each.",
     "videosPerDay": 5,
-    "minVideos": 4,
-    "proposals": 10,
-    "mix": "Of the 10 proposals: 5 from the weekday rubric, 3 mind/thinking-style topics, 2 wildcards from two other rubrics (Philipp 2026-12-19: more variety). Recommended set = 5, usually 2 rubric + 2 mind + 1 wildcard.",
+    "minVideos": 1,
+    "proposals": 5,
+    "mix": "Research 10 to 12 candidates, show only the 5 best, ranked (Philipp 2026-12-28): at least 2 from the weekday rubric, at least 1 mind/thinking-style topic, at most 1 wildcard from another rubric.",
     "uploadQuota": "YouTube API: 100 videos.insert calls per day by default (own quota bucket since 2026-06-01)."
   },
   "mind": {

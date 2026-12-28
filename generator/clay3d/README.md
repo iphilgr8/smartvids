@@ -52,6 +52,7 @@ await film({
 - One bold clay colour per backdrop, changing from shot to shot. Key numbers and labels as big clay letters.
 - The film's own objects and figures carry the story; the helmet and suit belong to the free-fall film, so give each film its own cast.
 - Calm motion: small pops, one bigger accent per scene. No camera shake. No large flashing areas.
+- Large backdrops that run past the camera (room walls, floor) use a plain `THREE.BoxGeometry`, not `box()`: the thin rounded edges of very long boxes leave stray white dashes in single frames.
 - Every random choice uses `rng(seed)`; a frame must look the same whichever process renders it.
 
 The ink comic, riso and papercut looks from the comparison are in commit 9d810af.
