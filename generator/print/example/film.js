@@ -18,7 +18,7 @@ await film({
       else { type('15 people', M, 160, 130); word(['see red.', 'see green.', 'see yellow.'][i] ?? '', M, 290, 130, i < 0 ? -1 : t - T[i], { color: [RED, C.green, '#c98a00'][i] });
         for (let k = 0; k < 15; k++) { const x = 156 + k % 5 * 192, y = 625 + (k / 5 | 0) * 270; cut(i < 0 ? P : Bs[i], { key: 'g' + i, x, y, size: 205, pitch: 5, edge: 8, shadow: .6, rot: .05 * Math.sin(k * 2.4), t: t - go - k * .025 }); } } }; },
   guess: w => { const N = brain({ detail: 110 }), O = brain({ spots: GREEN, seed: 7, amount: .55, detail: 90 }), B = brain({ spots: GREEN, seed: 7, amount: .55 }), g1 = w('guessed'), o = w('using'), U = brain({ spots: '#9aa0b5', seed: 7, amount: .55 });
-    return t => { paper(); field(0, 470, W, 850, C.blue); type('What did this', M, 160, 130); type('person see?', M, 290, 130);
+    return t => { paper(); field(0, 470, W, 850, C.blue); if (t < w('brains') + .3) { type('What did this', M, 160, 130); type('person see?', M, 290, 130); } else word('Green.', M, 210, 190, t - w('brains') - .3, { color: C.green });
       const L = w('brains') + .1, ok = t > L; cut(ok ? B : U, { key: ok ? 'gb' : 'gu', x: 400, y: 800, size: 700, rot: drift(t) }); [RED, GREEN, YEL].forEach((c, i) => { const y = 600 + i * 180, tt = t - g1 - i * .12; if (tt < 0) return; field(800, y - 65, 200, 130, C.edge); field(812, y - 53, 176, 106, c); });
       type('?', 400, 690, 260, { color: '#fff', align: 'center', a: ok ? 0 : 1 });
       if (t >= o) for (let k = 0; k < 6; k++) cut(O, { key: 'go', x: 125 + k * 166, y: 1215, size: 170, pitch: 5, edge: 7, shadow: .6, t: t - o - k * .06, rot: .05 * Math.sin(k * 2) });
