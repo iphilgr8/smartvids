@@ -1,4 +1,4 @@
-{"voice":"af_heart","speed":1.05,"lead":0.3,"lines":[
+{"lead":0.3,"lines":[
 {"id":"hook","text":"Scientists dropped people from a tower, to test if fear slows down time.","pause":0.35},
 {"id":"claim","text":"You know the feeling: something goes wrong, and suddenly everything moves in slow motion.","pause":0.35},
 {"id":"fall","text":"So volunteers fell 31 meters, backwards, into a net.","say":"So volunteers fell thirty one meters, backwards, into a net.","pause":0.4},
