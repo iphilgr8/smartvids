@@ -1,0 +1,43 @@
+{
+ "voice": "af_heart",
+ "speed": 1.08,
+ "lead": 0.1,
+ "lines": [
+  {
+   "id": "hook",
+   "text": "Your red could be my green. Would we ever know?",
+   "pause": 0.3
+  },
+  {
+   "id": "make",
+   "text": "This apple isn't red. Your brain makes it red.",
+   "pause": 0.3
+  },
+  {
+   "id": "scan",
+   "text": "So scientists scanned 15 people looking at red, green and yellow.",
+   "say": "So scientists scanned fifteen people looking at red, green and yellow.",
+   "pause": 0.25
+  },
+  {
+   "id": "guess",
+   "text": "Then they guessed what one person saw, using only other people's brains.",
+   "pause": 0.7
+  },
+  {
+   "id": "works",
+   "text": "It worked. We seem to share a code for color.",
+   "pause": 0.3
+  },
+  {
+   "id": "feel",
+   "text": "But how red feels to you? No scanner can see that.",
+   "pause": 0.25
+  },
+  {
+   "id": "q",
+   "text": "So, is my red your red?",
+   "pause": 0.2
+  }
+ ]
+}

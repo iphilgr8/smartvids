@@ -32,6 +32,11 @@ const pad = i => String(i).padStart(5, '0');
     for (const [k, x] of t.entries()) fs.writeFileSync(`${tmp}/${pad(k)}.jpg`, await b.shot(Math.round(x * 12), 8, .92));
     await b.close(); ff(['-i', `${tmp}/%05d.jpg`, '-vf', `scale=360:-1,tile=${t.length}x1`, '-frames:v', '1', `${D}/stills.jpg`]); fs.rmSync(tmp, { recursive: true }); return;
   }
+  if (mode === 'check') { // node render.js D check [every n-th frame]: objects that are pushed into each other
+    const b = await open(180), n = await b.p.evaluate('frames_ - 27'), cuts = await b.p.evaluate('cuts_'), hit = {};
+    for (let i = 0; i < n; i += Number(rest[0] || 3)) for (const [x, y, d] of await b.p.evaluate(i => overlaps_(i), i)) { const id = cuts.filter(c => i / 12 >= c.t - 1e-6).pop().id, k = `${id}: ${x} / ${y}`, h = hit[k] ??= { d: 0, t: [] }; h.d = Math.max(h.d, d); h.t.push(+(i / 12).toFixed(2)); }
+    await b.close(); for (const [k, h] of Object.entries(hit)) console.log(`${k}  depth ${h.d}  ${h.t[0]}s to ${h.t.at(-1)}s (${h.t.length}x)`); console.log(`${Object.keys(hit).length} overlapping pairs`); return;
+  }
   if (mode === 'part') {
     const [a, z] = rest.map(Number), b = await open(900);
     for (let i = a; i < z; i++) { const f = `${D}/f/${pad(i)}.jpg`; if (fs.existsSync(f)) continue; fs.writeFileSync(f + '.part', await b.shot(i, 12, .95)); fs.renameSync(f + '.part', f); }
@@ -46,7 +51,7 @@ const pad = i => String(i).padStart(5, '0');
   const mix = fs.existsSync(`${D}/mix2.wav`) ? 'mix2.wav' : 'mix.wav';
   ff(['-framerate', '12', '-i', `${D}/f/%05d.jpg`, '-i', `${D}/${mix}`, '-frames:v', String(n * 2), '-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p', '-r', '24', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '14',
     '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-c:a', 'aac', '-b:a', '192k', '-shortest', `${D}/mixed.mp4`]);
-  execFileSync(PY, [path.join(KIT, '../burn_captions.py'), `${D}/mixed.mp4`, `${D}/voice`, `${D}/final.mp4`, '--crf', '25'], { env, stdio: 'ignore' });
+  execFileSync(PY, [path.join(KIT, '../burn_captions.py'), `${D}/mixed.mp4`, `${D}/voice`, `${D}/final.mp4`, '--crf', '25', '--y', '1500'], { env, stdio: 'ignore' });
   ff(['-ss', '2.2', '-i', `${D}/final.mp4`, '-frames:v', '1', '-q:v', '2', `${D}/poster.jpg`]); ff(['-i', `${D}/final.mp4`, '-vf', 'fps=0.5,scale=280:-1,tile=8x4', '-frames:v', '1', `${D}/sheet.jpg`]);
   console.log(`${D}/final.mp4`, (fs.statSync(`${D}/final.mp4`).size / 1e6).toFixed(1), 'MB');
 })().catch(e => { console.error(e.message); process.exit(1); });
