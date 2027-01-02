@@ -10,7 +10,7 @@ HERE=$(cd "$(dirname "${0:-.}")" 2>/dev/null && pwd || pwd)
 BIN=$HOME/.local/funke-bin; mkdir -p "$BIN"
 TOOLS=$HOME/.local/funke-venv
 [ -x "$TOOLS/bin/python" ] || python3 -m venv "$TOOLS"
-"$TOOLS/bin/pip" -q install imageio-ffmpeg kokoro-onnx piper-tts sherpa-onnx soundfile scipy numpy pillow
+"$TOOLS/bin/pip" -q install imageio-ffmpeg kokoro-onnx piper-tts sherpa-onnx soundfile scipy numpy pillow pedalboard
 ln -sf "$("$TOOLS/bin/python" -c 'import imageio_ffmpeg as f; print(f.get_ffmpeg_exe())')" "$BIN/ffmpeg"
 export PATH="$BIN:$PATH"
 ffmpeg -version | head -1

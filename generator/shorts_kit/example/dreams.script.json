@@ -1,4 +1,4 @@
-{"voice":"af_heart","speed":1.05,"lead":0.3,"lines":[
+{"lead":0.3,"lines":[
 {"id":"hook","text":"Scientists asked a sleeping person a math question. And they answered.","pause":0.4},
 {"id":"lucid","text":"They were in a lucid dream: dreaming, and knowing it."},
 {"id":"code","text":"Before bed, they learned a code: answer by moving your eyes left and right."},

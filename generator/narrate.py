@@ -5,10 +5,12 @@
 script.json — the narration, one entry per spoken sentence (or short group of sentences):
   {
     "lang": "en",                      # optional: en (default, Kokoro) | de (Piper)
-    "voice": "af_heart",               # optional. en: af_heart (default, warm female, best quality), am_michael (male),
+    "voice": "am_onyx:0.5+am_fenrir:0.5",  # optional: leave voice, speed and master out for the house narrator (HOUSE below).
+                                       #   One Kokoro voice or a blend with weights; others: af_heart, am_michael (male),
                                        #   bm_george (British male), bf_emma (British female), am_fenrir, af_bella …
                                        # de: thorsten-high (default) | thorsten-emotional | kerstin | eva
-    "speed": 1.0,                      # optional: 1.0 = natural Shorts pace; 0.9 slower, 1.1 faster
+    "master": "epic",                  # cinematic voice chain (warm lows, compression, short dark hall); "none" = off
+    "speed": 1.0,                      # 1.0 = natural Shorts pace; 0.9 slower, 1.1 faster
     "lead": 0.25,                      # optional: seconds of silence before the first line
     "lines": [
       {"id": "hook", "text": "This liquid changes color all by itself.", "pause": 0.4},
@@ -22,7 +24,7 @@ script.json — the narration, one entry per spoken sentence (or short group of 
   speaker optional (de thorsten-emotional only): neutral | amused | surprised | whisper | angry | sleepy | disgusted | drunk
 
 Writes into OUT_DIR:
-  narration.wav     the whole voice track (mono, 24 kHz en / 22.05 kHz de), already placed in time; mix it from t=0
+  narration.wav     the whole voice track (mono; 24 kHz Kokoro, 22.05 kHz de, 48 kHz with master), already placed in time; mix it from t=0
   lines.json        per line: id, text, t0, t1 (seconds in the film)
   cues.json         subtitle cues [{t0, t1, text}] cut into Shorts-sized chunks (≤ 3–5 words, ≤ 26 chars)
   words.json        every word with an estimated t0/t1 (for word-by-word highlight in the burned captions)
@@ -49,6 +51,29 @@ MAX_CHARS, MAX_WORDS = 26, 5
 KOKORO = ('kokoro', 'kokoro-v1.0.onnx', 'voices-v1.0.bin')   # from github.com/thewh1teagle/kokoro-onnx releases
 
 
+# the channel's narrator "Der Erzähler", picked by Philipp on 2026-12-30; used when an English script names no voice
+HOUSE = {'voice': 'am_onyx:0.5+am_fenrir:0.5', 'speed': 0.95, 'master': 'epic'}
+
+
+def epic(a, sr):
+    """Cinematic narrator chain on the whole voice track. Adds no delay, so subtitle times stay valid."""
+    from pedalboard import (Pedalboard, HighpassFilter, LowShelfFilter, PeakFilter, HighShelfFilter, Compressor,
+                            Distortion, Gain, Reverb, Limiter)
+    from scipy.signal import resample_poly
+    if sr != 48000:
+        g = np.gcd(sr, 48000); a = resample_poly(a, 48000 // g, sr // g).astype(np.float32)
+    sr = 48000
+    a = a / max(1e-6, np.abs(a).max()) * .7
+    dry = Pedalboard([HighpassFilter(55), LowShelfFilter(140, 3.5), PeakFilter(380, -2.5, .9), PeakFilter(3200, 2, .8),
+                      HighShelfFilter(9000, 1.5), Compressor(-22, 3, 8, 120), Gain(4)])(a, sr)
+    # parallel saturation gives phone speakers harmonics of the low voice they cannot play themselves
+    warm = Pedalboard([HighpassFilter(90), Distortion(14), HighpassFilter(150), HighShelfFilter(4000, -12)])(dry, sr)
+    hall = Pedalboard([HighpassFilter(250), HighShelfFilter(5000, -6), Reverb(.62, .55, 1.0, 0.0, .8)])(dry, sr)
+    rms = lambda x: float(np.sqrt(np.mean(x ** 2)) + 1e-9)
+    mix = dry + warm * (.16 * rms(dry) / rms(warm)) + hall * (.13 * rms(dry) / rms(hall))
+    return Pedalboard([Limiter(-1.5, 120)])(mix.astype(np.float32), sr) * .95, sr
+
+
 class Engine:
     """Kokoro for English, Piper for German; synth(text, speed, speaker) -> (float32 mono, sample_rate), silence trimmed."""
 
@@ -69,8 +94,12 @@ class Engine:
             model, voices = (os.path.join(MODELS, KOKORO[0], f) for f in KOKORO[1:])
             if not os.path.exists(model):
                 sys.exit(f'narrate.py: Kokoro model missing at {model}\n  run: . generator/setup.sh')
-            self.kokoro = Kokoro(model, voices); self.voice = name or 'af_heart'
-            if self.voice not in self.kokoro.get_voices():
+            self.kokoro = Kokoro(model, voices); self.voice = name or HOUSE['voice']
+            self.gb = self.voice[:1] == 'b'
+            if '+' in self.voice:
+                parts = [p.split(':') for p in self.voice.split('+')]
+                self.voice = sum(self.kokoro.get_voice_style(v) * float(w) for v, w in parts)
+            elif self.voice not in self.kokoro.get_voices():
                 sys.exit(f'narrate.py: unknown voice {self.voice!r}; available: {", ".join(self.kokoro.get_voices())}')
             self.sr = 24000
 
@@ -82,7 +111,8 @@ class Engine:
             cfg = SynthesisConfig(speaker_id=sid, length_scale=1.0 / speed, noise_scale=0.6, noise_w_scale=0.75)
             a = np.concatenate([c.audio_float_array for c in self.piper.synthesize(text, cfg)])
         else:
-            a, self.sr = self.kokoro.create(text, voice=speaker or self.voice, speed=speed, lang='en-gb' if (speaker or self.voice)[:1] == 'b' else 'en-us')
+            gb = speaker[:1] == 'b' if speaker else self.gb
+            a, self.sr = self.kokoro.create(text, voice=self.voice if speaker is None else speaker, speed=speed, lang='en-gb' if gb else 'en-us')
         sr = self.sr
         nz = np.where(np.abs(a) > np.abs(a).max() * .02)[0]
         if len(nz):
@@ -136,6 +166,8 @@ def main():
         spec = {'lines': spec}
     os.makedirs(out, exist_ok=True)
     lang = spec.get('lang', 'en')
+    if lang == 'en' and not spec.get('voice'):
+        spec = {**HOUSE, **spec}
     eng = Engine(lang, spec.get('voice'))
     speed = float(spec.get('speed', 1.0))
     sr = eng.sr
@@ -175,6 +207,8 @@ def main():
     buf = np.zeros(int(total * sr) + sr, np.float32)
     for s0, a in track:
         buf[s0:s0 + len(a)] += a
+    if spec.get('master') == 'epic':
+        buf, sr = epic(buf, sr)
     write_wav(os.path.join(out, 'narration.wav'), buf, sr)
     json.dump(dur, open(os.path.join(out, 'dur.json'), 'w'), indent=1)
     for name, data in (('lines.json', lines), ('cues.json', cues), ('words.json', words)):
