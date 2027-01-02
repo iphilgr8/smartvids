@@ -241,17 +241,12 @@
       "perception illusion study",
       "face recognition brain study",
       "dreams sleep brain study",
-      "personality brain viral study"
+      "personality brain viral study",
+      "relationship psychology study viral",
+      "friendship love attraction study",
+      "reading emotions other people study"
     ],
     "backlog": [
-      {
-        "topic": "Aphantasia: no mind's eye",
-        "hint": "Current Biology 2025 / Zeman 2015"
-      },
-      {
-        "topic": "People would rather shock themselves than sit and think",
-        "hint": "Wilson et al., Science 2014"
-      },
       {
         "topic": "Thinking hard feels unpleasant everywhere",
         "hint": "David et al., Psychological Bulletin 2024"
@@ -263,10 +258,6 @@
       {
         "topic": "No memories of your own life (SDAM)",
         "hint": "Palombo et al., Neuropsychologia 2015"
-      },
-      {
-        "topic": "The Dress: why we see different colours",
-        "hint": "Journal of Vision 2017"
       }
     ],
     "used": [
@@ -274,7 +265,10 @@
       "Lucid dreamers answer questions (Current Biology 2021)",
       "Super-recognisers (Proc R Soc B 2025)",
       "Musical anhedonia (Trends Cogn Sci 2025)",
-      "Culture changes where you look (PNAS 2005)"
+      "Culture changes where you look (PNAS 2005)",
+      "Aphantasia: no mind's eye",
+      "People would rather shock themselves than sit and think",
+      "The Dress: why we see different colours"
     ]
   }
 }
