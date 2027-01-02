@@ -226,9 +226,9 @@
   "batch": {
     "why": "Since 2026-12-19 (Philipp): 4-5 Shorts per day instead of one. One run proposes a pool, Philipp picks, all are built, he releases each.",
     "videosPerDay": 5,
-    "minVideos": 4,
-    "proposals": 10,
-    "mix": "Of the 10 proposals: 5 from the weekday rubric, 3 mind/thinking-style topics, 2 wildcards from two other rubrics (Philipp 2026-12-19: more variety). Recommended set = 5, usually 2 rubric + 2 mind + 1 wildcard.",
+    "minVideos": 1,
+    "proposals": 5,
+    "mix": "Research 10 to 12 candidates, show only the 5 best, ranked (Philipp 2026-12-28): at least 2 from the weekday rubric, at least 1 mind/thinking-style topic, at most 1 wildcard from another rubric.",
     "uploadQuota": "YouTube API: 100 videos.insert calls per day by default (own quota bucket since 2026-06-01)."
   },
   "mind": {
@@ -241,17 +241,12 @@
       "perception illusion study",
       "face recognition brain study",
       "dreams sleep brain study",
-      "personality brain viral study"
+      "personality brain viral study",
+      "relationship psychology study viral",
+      "friendship love attraction study",
+      "reading emotions other people study"
     ],
     "backlog": [
-      {
-        "topic": "Aphantasia: no mind's eye",
-        "hint": "Current Biology 2025 / Zeman 2015"
-      },
-      {
-        "topic": "People would rather shock themselves than sit and think",
-        "hint": "Wilson et al., Science 2014"
-      },
       {
         "topic": "Thinking hard feels unpleasant everywhere",
         "hint": "David et al., Psychological Bulletin 2024"
@@ -263,10 +258,6 @@
       {
         "topic": "No memories of your own life (SDAM)",
         "hint": "Palombo et al., Neuropsychologia 2015"
-      },
-      {
-        "topic": "The Dress: why we see different colours",
-        "hint": "Journal of Vision 2017"
       }
     ],
     "used": [
@@ -274,7 +265,10 @@
       "Lucid dreamers answer questions (Current Biology 2021)",
       "Super-recognisers (Proc R Soc B 2025)",
       "Musical anhedonia (Trends Cogn Sci 2025)",
-      "Culture changes where you look (PNAS 2005)"
+      "Culture changes where you look (PNAS 2005)",
+      "Aphantasia: no mind's eye",
+      "People would rather shock themselves than sit and think",
+      "The Dress: why we see different colours"
     ]
   }
 }
