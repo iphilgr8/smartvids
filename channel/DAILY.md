@@ -23,6 +23,12 @@ Everything a run keeps lives in `/mnt/project-files/shorts/` (a network mount: u
 
 ### A2. The five best topics from big, much-talked-about studies, each with a current hook
 
+**FOCUS, wins over everything below about rubrics and wildcards (Philipp, 2027-01-02): for the next 20 Shorts, starting with the batch for 2027-01-03, there is one theme: "How does your mind work?" (German: "Wie tickt dein Kopf?").** All five proposals are about perception, memory, thinking styles or relationships (love, friendship, how we read others), and all use the self-test format (below). Weekday rubrics and wildcards are paused.
+- Take candidates from step 6 (`mind.backlog`, `mind.searches`) and from searches on relationships; run steps 1, 2, 4 and 5 for them, skip the rubric's own queries and step 7. `pick.mjs` still prints a weekday rubric: ignore its topic, pool and rule, use only the lists of used topics and papers.
+- Spread the five over at least three of the four areas. `kind` is `mind` for all of them; `rubric` and `rubricName` in `meta.json` are `mind` and `Your Mind`; drop the 🧠 and 🎲 marks.
+- On YouTube use `Your Mind · One aha a day.` and `#Psychology #Brain` instead of the rubric name and tag.
+- The count starts with the batch for 2027-01-03; only uploaded films count. When 20 are reached, compare views with before, tell Philipp, and ask whether the weekday rubrics come back. Until he answers, stay with the focus.
+
 **Philipp, 2026-12-28: "brauche keine 10 Vorschläge, sondern zeig mir immer nur die 5 besten von dir".** Do the full research below with about 10 to 12 candidates, then be the editor: post only the five strongest, ranked, number 1 = your favourite. Never mention the rest in the message; keep them in `meta.json` under `"leftOut"` (title + one line why). The five hold at least 2 rubric topics and at least 1 mind topic; the other two are simply the strongest, at most 1 wildcard.
 
 ```sh
@@ -48,10 +54,10 @@ Fallback, only if the rubric really has no 2 usable studies: fill the missing sl
 
 **Cut to the final five.** Before you post, check each paper once more for a correction, retraction or editor's notice (open the paper page itself): if there is one, drop the topic. Rank by strength, 1 = the one you would build if he picks only one.
 
-**One format: the one-second self-test (Philipp's choice, 2027-01-02, for the next 20 Shorts).** Every Short opens with a test the viewer does on the spot, just by watching, and then explains their result. This is a filter on top of the steps above: the weekday rubrics stay, the format is the same every day, only the test is new.
+**One format: the one-second self-test (Philipp's choice, 2027-01-02, for the next 20 Shorts).** Every Short opens with a test the viewer does on the spot, just by watching, and then explains their result. This is a filter on top of the steps above: the format is the same every day, only the test is new.
 - A topic fits only if the viewer can do the test **in about a second, without tools, sound or leaving the video**, and gets a result about **themselves**: picture an apple, which colour do you see, which line is longer, think of your last birthday, lift one finger. A plain question ("Did you know ...?") or a quiz about facts is not a self-test.
 - The test must really come from the study, or show the same effect the study measured. Never invent a test and never turn a result into a diagnosis ("you have ..."); say how many people share each result only if the study says so.
-- If a topic has no honest self-test, drop it, however good it is. Space, history and chemistry topics need a test on the viewer's own senses, body or intuition (guess, compare, imagine).
+- If a topic has no honest self-test, drop it, however good it is. Relationship topics need a test on the viewer's own memory or gut feeling (think of one person, guess, compare, imagine).
 - Each proposal names the test in one extra German line, `Der Test:` (what the viewer does and which results are possible), and stores it as `"test"` in `meta.json`. All five tests of a day differ in kind.
 - After 20 films in this format, compare their views with before and tell Philipp whether to keep it.
 
